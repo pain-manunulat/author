@@ -3,8 +3,23 @@ export async function renderStory(app, supabase) {
   const params = new URLSearchParams(window.location.search);
   const slug = params.get('slug');
 
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    })[character]);
+  }
+
   if (!slug) {
-    app.innerHTML = '<main class="library-empty"><h2>Story not found.</h2><a href="/library">Return to Library</a></main>';
+    app.innerHTML = `
+      <main class="library-empty">
+        <h2>Story not found.</h2>
+        <a href="/library">Return to Library</a>
+      </main>
+    `;
     return;
   }
 
@@ -26,7 +41,7 @@ export async function renderStory(app, supabase) {
           <p>Loading story...</p>
         </div>
 
-        <section class="chapter-section">
+        <section class="chapter-section" id="chapters">
           <p class="eyebrow">THE READING JOURNEY</p>
           <h2>Chapters</h2>
           <div id="chapter-list">Loading chapters...</div>
@@ -51,16 +66,6 @@ export async function renderStory(app, supabase) {
   const chapterList = document.getElementById('chapter-list');
   const reviewList = document.getElementById('review-list');
 
-  function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, character => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#039;'
-    })[character]);
-  }
-
   const { data: story, error } = await supabase
     .from('works')
     .select('*')
@@ -76,6 +81,7 @@ export async function renderStory(app, supabase) {
         <a href="/library">Explore the Library</a>
       </div>
     `;
+
     chapterList.innerHTML = '';
     reviewList.innerHTML = '';
     return;
@@ -83,7 +89,7 @@ export async function renderStory(app, supabase) {
 
   const { data: profile } = await supabase
     .from('author_profile')
-    .select('display_name, profile_photo_url')
+    .select('display_name')
     .eq('id', 1)
     .maybeSingle();
 
@@ -118,7 +124,9 @@ export async function renderStory(app, supabase) {
           ${escapeHTML(story.synopsis || 'No synopsis available yet.')}
         </p>
 
-        <a href="#chapters" class="primary-read-button">Explore Chapters ↓</a>
+        <a href="#chapters" class="primary-read-button">
+          Explore Chapters ↓
+        </a>
       </div>
     </section>
   `;
@@ -133,7 +141,9 @@ export async function renderStory(app, supabase) {
   if (chapterError) {
     chapterList.textContent = 'Could not load chapters.';
   } else if (!chapters?.length) {
-    chapterList.innerHTML = '<p>No published chapters yet. Please check back soon.</p>';
+    chapterList.innerHTML = `
+      <p>No published chapters yet. Please check back soon.</p>
+    `;
   } else {
     chapterList.innerHTML = chapters.map(chapter => `
       <a class="chapter-list-item"
@@ -145,8 +155,6 @@ export async function renderStory(app, supabase) {
     `).join('');
   }
 
-  document.querySelector('.chapter-section').id = 'chapters';
-
   const { data: reviews, error: reviewError } = await supabase
     .from('reader_feedback')
     .select('display_name, rating, comment, created_at')
@@ -154,33 +162,52 @@ export async function renderStory(app, supabase) {
     .eq('status', 'approved')
     .order('created_at', { ascending: false });
 
+  const ratingElement = document.getElementById('story-rating');
+
   if (reviewError) {
+    ratingElement.textContent = 'Ratings unavailable.';
     reviewList.textContent = 'Could not load reader reviews.';
-  } else if (!reviews?.length) {
-    reviewList.innerHTML = '<p>No approved reviews yet. Be the first to share your thoughts when reviews open!</p>';
-  } else {
-    const average = reviews.reduce(
-      (total, review) => total + (review.rating || 0), 0
-    ) / reviews.length;
+    return;
+  }
 
-    document.getElementById('story-rating').innerHTML = `
-      <strong>★ ${average.toFixed(1)} / 5</strong>
-      <span>(${reviews.length} ${reviews.length === 1 ? 'review' : 'reviews'})</span>
+  if (!reviews?.length) {
+    ratingElement.textContent = 'No ratings yet';
+    reviewList.innerHTML = `
+      <p>No approved reviews yet. Check back soon!</p>
     `;
+    return;
+  }
 
-    reviewList.innerHTML = reviews.map(review => `
+  const validRatings = reviews
+    .map(review => Number(review.rating))
+    .filter(rating => Number.isInteger(rating) && rating >= 1 && rating <= 5);
+
+  if (validRatings.length) {
+    const average = validRatings.reduce(
+      (total, rating) => total + rating, 0
+    ) / validRatings.length;
+
+    ratingElement.innerHTML = `
+      <strong>★ ${average.toFixed(1)} / 5</strong>
+      <span>(${validRatings.length} ${
+        validRatings.length === 1 ? 'rating' : 'ratings'
+      })</span>
+    `;
+  } else {
+    ratingElement.textContent = 'No ratings yet';
+  }
+
+  reviewList.innerHTML = reviews.map(review => {
+    const rating = Math.min(5, Math.max(0, Number(review.rating) || 0));
+
+    return `
       <article class="review-card">
         <p class="review-stars">
-          ${'★'.repeat(review.rating || 0)}${'☆'.repeat(5 - (review.rating || 0))}
+          ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}
         </p>
         <h3>${escapeHTML(review.display_name)}</h3>
         <p>${escapeHTML(review.comment || 'No written comment.')}</p>
       </article>
-    `).join('');
-  }
-
-  if (!reviews?.length && !reviewError) {
-    document.getElementById('story-rating').textContent = 'No ratings yet';
-  }
-                                              }
-          
+    `;
+  }).join('');
+      }
