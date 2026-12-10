@@ -1,5 +1,4 @@
 
-import './style.css';
 import { supabase } from './config/supabase.js';
 import { renderAdminLogin } from './admin/login.js';
 import { renderDashboard } from './admin/dashboard.js';
