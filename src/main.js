@@ -98,25 +98,35 @@ async function startApp() {
   }
 
   // FALLBACK HOMEPAGE
-  renderHome();
+  await unction ();
 }
 
-function renderHome() {
+
+async function renderHome() {
+  const escapeHTML = (value = '') =>
+    String(value).replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    })[char]);
+
   app.innerHTML = `
     <header class="navbar">
-      <a href="#home" class="brand">
+      <a href="/" class="brand">
         <span class="brand-icon">P.</span>
         <span>PAIN <strong>MANUNULAT</strong></span>
       </a>
 
       <nav class="nav-links">
-        <a href="#home">Home</a>
-        <a href="#library">Library</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
+        <a href="/">Home</a>
+        <a href="/library">Library</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
       </nav>
 
-      <a href="#library" class="nav-button">Explore stories ↗</a>
+      <a href="/library" class="nav-button">Explore stories ↗</a>
     </header>
 
     <main>
@@ -124,14 +134,14 @@ function renderHome() {
         <div class="hero-content">
           <span class="eyebrow">A LITTLE SPACE FOR BIG FEELINGS</span>
           <h1>Some stories are<br>meant to be <em>felt.</em></h1>
-          <p>
+          <p id="homepage-intro">
             A home for stories, poetry, and the words
             we sometimes find difficult to say.
           </p>
 
           <div class="hero-actions">
-            <a href="#library" class="primary-button">Discover stories ↗</a>
-            <a href="#about" class="secondary-button">Meet the author</a>
+            <a href="/library" class="primary-button">Discover stories ↗</a>
+            <a href="/about" class="secondary-button">Meet the author</a>
           </div>
 
           <div class="hero-note">
@@ -143,7 +153,6 @@ function renderHome() {
         <div class="hero-art">
           <div class="art-decoration decoration-one">✳</div>
           <div class="art-decoration decoration-two">♡</div>
-
           <div class="book-card">
             <span class="book-small">A COLLECTION OF WORDS</span>
             <div class="book-flower">✿</div>
@@ -151,35 +160,38 @@ function renderHome() {
             <p>Every feeling has a story.</p>
             <span class="book-author">PAIN MANUNULAT</span>
           </div>
-
           <span class="art-caption">Stories that stay with you.</span>
         </div>
       </section>
 
       <section class="intro-section" id="about">
         <div class="section-label">A NOTE FROM THE AUTHOR</div>
-        <h2>Welcome to my little<br><em>corner of words.</em></h2>
-        <p>
-          PAIN MANUNULAT is a literary space for stories that
-          explore emotions, experiences, imagination, and
-          everything in between.
-        </p>
-        <a href="#contact" class="text-link">Get to know this space ↗</a>
+        <div id="homepage-author">
+          <h2>Welcome to my little<br><em>corner of words.</em></h2>
+          <p>Discover the person behind the stories.</p>
+        </div>
+        <a href="/about" class="text-link">Meet the author ↗</a>
       </section>
 
       <section class="library-section" id="library">
         <div class="section-heading">
           <div>
             <span class="eyebrow">THE READING ROOM</span>
-            <h2>Explore the <em>library.</em></h2>
+            <h2>Featured <em>stories.</em></h2>
           </div>
-          <span class="library-count">COMING TO LIFE ♡</span>
+          <a href="/library" class="text-link">View all ↗</a>
         </div>
 
-        <div class="empty-library">
-          <span class="empty-icon">✿</span>
-          <h3>Every book begins with a page.</h3>
-          <p>New stories and chapters will find their home here.</p>
+        <div id="homepage-works" class="public-grid">
+          <p>Loading stories...</p>
+        </div>
+      </section>
+
+      <section id="homepage-announcements" class="intro-section">
+        <div class="section-label">FROM THE AUTHOR</div>
+        <h2>Little <em>announcements.</em></h2>
+        <div id="announcement-list">
+          <p>Loading updates...</p>
         </div>
       </section>
 
@@ -193,15 +205,12 @@ function renderHome() {
         <span class="eyebrow">LET'S CONNECT</span>
         <h2>Words bring us <em>together.</em></h2>
         <p>Have something to share? We'd love to hear from you.</p>
-        <a href="mailto:hello@painmanunulat.com" class="primary-button">
-          Get in touch ↗
-        </a>
-        <small>Contact email will be configurable in the admin settings.</small>
+        <a href="/contact" class="primary-button">Get in touch ↗</a>
       </section>
     </main>
 
     <footer class="footer">
-      <a href="#home" class="brand">
+      <a href="/" class="brand">
         <span class="brand-icon">P.</span>
         <span>PAIN <strong>MANUNULAT</strong></span>
       </a>
@@ -209,7 +218,114 @@ function renderHome() {
       <a href="#home">Back to top ↑</a>
     </footer>
   `;
+
+  const [profileResult, worksResult, announcementsResult] =
+    await Promise.all([
+      supabase.from('author_profile')
+        .select('*')
+        .eq('id', 1)
+        .maybeSingle(),
+
+      supabase.from('works')
+        .select('id, title, slug, synopsis, category, cover_url, featured')
+        .eq('status', 'published')
+        .order('featured', { ascending: false })
+        .order('published_at', { ascending: false })
+        .limit(6),
+
+      supabase.from('announcements')
+        .select('id, title, body, published_at')
+        .eq('status', 'published')
+        .order('published_at', { ascending: false })
+        .limit(3)
+    ]);
+
+  const profile = profileResult.data;
+  const works = worksResult.data || [];
+  const announcements = announcementsResult.data || [];
+
+  if (profileResult.error) console.error(profileResult.error);
+  if (worksResult.error) console.error(worksResult.error);
+  if (announcementsResult.error) console.error(announcementsResult.error);
+
+  if (profile) {
+    const intro = document.querySelector('#homepage-intro');
+    const author = document.querySelector('#homepage-author');
+
+    if (profile.homepage_intro) {
+      intro.textContent = profile.homepage_intro;
+    }
+
+    author.innerHTML = `
+      ${
+        profile.profile_photo_url
+          ? `<img src="${escapeHTML(profile.profile_photo_url)}"
+              alt="Author profile"
+              style="width:120px;height:120px;object-fit:cover;border-radius:50%;margin-bottom:20px">`
+          : ''
+      }
+      <h2>Welcome to my little<br><em>corner of words.</em></h2>
+      <h3>${escapeHTML(profile.display_name || '')}</h3>
+      <p>${escapeHTML(profile.tagline || '')}</p>
+    `;
+  }
+
+  const worksContainer = document.querySelector('#homepage-works');
+
+  if (worksResult.error) {
+    worksContainer.textContent = 'Stories could not be loaded.';
+  } else if (!works.length) {
+    worksContainer.innerHTML = `
+      <div class="empty-library">
+        <span class="empty-icon">✿</span>
+        <h3>Every book begins with a page.</h3>
+        <p>New stories and chapters will find their home here.</p>
+      </div>
+    `;
+  } else {
+    worksContainer.innerHTML = works.map(work => `
+      <article class="public-card">
+        ${
+          work.cover_url
+            ? `<img src="${escapeHTML(work.cover_url)}"
+                alt="${escapeHTML(work.title)} cover">`
+            : ''
+        }
+        <div class="public-card-content">
+          <span class="eyebrow">${escapeHTML(work.category || 'Story')}</span>
+          <h3>${escapeHTML(work.title)}</h3>
+          <p>${escapeHTML(work.synopsis || '')}</p>
+          <a href="/story?slug=${encodeURIComponent(work.slug)}">
+            Read story ↗
+          </a>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  const announcementContainer =
+    document.querySelector('#announcement-list');
+
+  if (announcementsResult.error) {
+    announcementContainer.textContent = 'Updates could not be loaded.';
+  } else if (!announcements.length) {
+    announcementContainer.innerHTML =
+      '<p>No announcements yet. Stay tuned! ♡</p>';
+  } else {
+    announcementContainer.innerHTML = announcements.map(item => `
+      <article class="public-card" style="margin:15px 0;padding:20px">
+        <h3>${escapeHTML(item.title)}</h3>
+        <p>${escapeHTML(item.body || '')}</p>
+        ${
+          item.published_at
+            ? `<small>${escapeHTML(new Date(item.published_at).toLocaleDateString())}</small>`
+            : ''
+        }
+      </article>
+    `).join('');
+  }
 }
+
 
 startApp().catch((error) => {
   console.error('Application startup error:', error);
