@@ -8,6 +8,7 @@ import { renderWorkEditor } from './admin/work-editor.js';
 import { renderChapters } from './admin/chapters.js';
 import { renderChapterEditor } from './admin/chapter-editor.js';
 import { renderProfile } from './admin/profile.js';
+import { renderReviews } from './admin/reviews.js';
 
 const app = document.querySelector('#app');
 const path = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -54,6 +55,10 @@ if (
   await renderChapterEditor(app, supabase);
   return;
 }
+  if (path === '/admin/reviews') {
+  await renderReviews(app, supabase);
+  return;
+  }
 
   renderHome();
 }
