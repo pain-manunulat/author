@@ -32,8 +32,8 @@ export async function renderChapters(app, supabase) {
     works = worksResult.data || [];
     chapters = chaptersResult.data || [];
 
-    if (!selectedWork && works.length) {
-      selectedWork = works[0].id;
+    if (!works.some(work => work.id === selectedWork)) {
+      selectedWork = works.length ? works[0].id : '';
     }
 
     render();
@@ -50,12 +50,15 @@ export async function renderChapters(app, supabase) {
           <a href="/" class="dashboard-brand">P. PAIN MANUNULAT</a>
 
           <p class="sidebar-label">WORKSPACE</p>
+
           <a class="sidebar-link" href="/admin/dashboard">◈ Overview</a>
           <a class="sidebar-link" href="/admin/works">▤ My Works</a>
           <a class="sidebar-link active" href="/admin/chapters">▧ Chapters</a>
           <a class="sidebar-link" href="/admin/reviews">♡ Reviews</a>
+          <a class="sidebar-link" href="/admin/announcements">✧ Announcements</a>
 
           <p class="sidebar-label">SETTINGS</p>
+
           <a class="sidebar-link" href="/admin/profile">✿ Author Profile</a>
 
           <button class="sidebar-logout" id="logout-button">
@@ -153,7 +156,12 @@ export async function renderChapters(app, supabase) {
 
     document.querySelectorAll('[data-delete]').forEach(button => {
       button.addEventListener('click', async () => {
-        if (!confirm('Delete this chapter permanently?')) return;
+        const confirmed = confirm(
+          'Delete this chapter permanently?\n\n' +
+          'This cannot be undone.'
+        );
+
+        if (!confirmed) return;
 
         const { error } = await supabase
           .from('chapters')
@@ -161,10 +169,11 @@ export async function renderChapters(app, supabase) {
           .eq('id', button.dataset.delete);
 
         if (error) {
-          alert(error.message);
+          alert('Unable to delete chapter: ' + error.message);
           return;
         }
 
+        alert('Chapter deleted successfully.');
         await loadData();
       });
     });
@@ -181,4 +190,4 @@ export async function renderChapters(app, supabase) {
   }
 
   await loadData();
-      }
+                }
