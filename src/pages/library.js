@@ -22,7 +22,7 @@ export async function renderLibrary(app, supabase) {
           id="library-search"
           class="public-search"
           type="search"
-          placeholder="Search stories by title..."
+          placeholder="Search stories by title or description..."
           aria-label="Search stories"
         >
 
@@ -176,7 +176,9 @@ export async function renderLibrary(app, supabase) {
 
     const filtered = stories.filter(work => {
       const matchesSearch =
-        work.title.toLowerCase().includes(query);
+        const matchesSearch =
+  work.title.toLowerCase().includes(query) ||
+  (work.synopsis || '').toLowerCase().includes(query);
 
       const matchesCategory =
         !category || work.category === category;
