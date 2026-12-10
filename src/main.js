@@ -26,6 +26,342 @@ const path = (
     .replace(/\/+$/, '') || '/'
 );
 
+// =========================================
+// PAIN MANUNULAT — ANIMATION SYSTEM
+// =========================================
+
+function setupSiteAnimations() {
+  const isReader = path === '/read';
+  const isAdmin = path.startsWith('/admin');
+  const isHome = path === '/';
+  const isLibrary = path === '/library';
+
+  // Add animation styles once
+  if (!document.querySelector('#pm-animation-styles')) {
+    const style = document.createElement('style');
+    style.id = 'pm-animation-styles';
+
+    style.textContent = `
+      .pm-page-enter {
+        animation: pm-page-appear .65s ease both;
+      }
+
+      @keyframes pm-page-appear {
+        from {
+          opacity: 0;
+          transform: translateY(9px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .pm-butterflies,
+      .pm-petals {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .pm-butterflies {
+        z-index: 30;
+      }
+
+      .pm-petals {
+        z-index: 15;
+      }
+
+      .pm-butterfly {
+        position: absolute;
+        left: -10vw;
+        top: 18vh;
+        font-size: 22px;
+        opacity: .72;
+        filter: drop-shadow(0 3px 5px #a85e7d22);
+        animation: pm-butterfly-flight 24s linear infinite;
+      }
+
+      .pm-butterfly-2 {
+        top: 42vh;
+        animation-duration: 31s;
+        animation-delay: -9s;
+        font-size: 17px;
+      }
+
+      .pm-butterfly-3 {
+        top: 68vh;
+        animation-duration: 28s;
+        animation-delay: -17s;
+        font-size: 20px;
+      }
+
+      .pm-butterfly-4 {
+        top: 83vh;
+        animation-duration: 36s;
+        animation-delay: -5s;
+        font-size: 15px;
+      }
+
+      @keyframes pm-butterfly-flight {
+        0% {
+          transform: translate3d(-10vw, 0, 0) rotate(-12deg);
+        }
+        25% {
+          transform: translate3d(30vw, -8vh, 0) rotate(12deg);
+        }
+        50% {
+          transform: translate3d(58vw, 5vh, 0) rotate(-8deg);
+        }
+        75% {
+          transform: translate3d(83vw, -7vh, 0) rotate(10deg);
+        }
+        100% {
+          transform: translate3d(115vw, 2vh, 0) rotate(-10deg);
+        }
+      }
+
+      .pm-petal {
+        position: absolute;
+        top: -8vh;
+        left: var(--petal-left);
+        color: #d995b2;
+        font-size: var(--petal-size);
+        opacity: .48;
+        animation:
+          pm-petal-fall
+          var(--petal-duration)
+          linear
+          var(--petal-delay)
+          infinite;
+      }
+
+      @keyframes pm-petal-fall {
+        0% {
+          transform: translate3d(0, -5vh, 0) rotate(0deg);
+          opacity: 0;
+        }
+        12% {
+          opacity: .55;
+        }
+        50% {
+          transform: translate3d(35px, 52vh, 0) rotate(190deg);
+        }
+        88% {
+          opacity: .45;
+        }
+        100% {
+          transform: translate3d(-20px, 110vh, 0) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      .pm-reveal-ready {
+        opacity: 0;
+        transform: translateY(22px);
+        transition:
+          opacity .75s ease,
+          transform .75s cubic-bezier(.2,.7,.2,1);
+      }
+
+      .pm-reveal-ready.pm-revealed {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      #app button,
+      #app a,
+      #app .primary-button,
+      #app .nav-button {
+        transition:
+          transform .25s ease,
+          box-shadow .25s ease,
+          color .25s ease,
+          background-color .25s ease;
+      }
+
+      #app button:hover,
+      #app .primary-button:hover,
+      #app .nav-button:hover {
+        transform: translateY(-2px);
+      }
+
+      #app button:active,
+      #app .primary-button:active,
+      #app .nav-button:active {
+        transform: translateY(1px) scale(.985);
+      }
+
+      /* Flower-shaped reader progress indicator */
+      .reader-progress-track {
+        overflow: visible !important;
+      }
+
+      #reader-progress {
+        position: relative;
+        background: linear-gradient(
+          90deg,
+          #d78eae,
+          #a94f76
+        ) !important;
+        border-radius: 0 999px 999px 0;
+      }
+
+      #reader-progress::after {
+        content: "✿";
+        position: absolute;
+        right: -11px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #b45e83;
+        font-size: 19px;
+        text-shadow: 0 1px 5px #fff;
+      }
+
+      .reader-navigation a:hover,
+      .chapter-list-item:hover {
+        transform: translateY(-2px);
+      }
+
+      /* Gentle floating homepage decorations */
+      #app:has(.hero) .decoration-one,
+      #app:has(.hero) .decoration-two {
+        animation: pm-decoration-float 6s ease-in-out infinite;
+      }
+
+      @keyframes pm-decoration-float {
+        0%, 100% {
+          transform: translateY(0) rotate(0);
+        }
+        50% {
+          transform: translateY(-12px) rotate(8deg);
+        }
+      }
+
+      /* Loading shimmer */
+      #homepage-works:has(> p) {
+        animation: pm-loading-pulse 1.5s ease-in-out infinite;
+      }
+
+      @keyframes pm-loading-pulse {
+        0%, 100% {
+          opacity: .55;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pm-butterflies,
+        .pm-petals {
+          display: none !important;
+        }
+
+        .pm-page-enter,
+        .pm-butterfly,
+        .pm-petal,
+        .pm-reveal-ready,
+        #app button,
+        #app a {
+          animation: none !important;
+          transition: none !important;
+          transform: none !important;
+          opacity: 1 !important;
+        }
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  // Page entrance
+  app.classList.add('pm-page-enter');
+
+  // Flying butterflies on public pages except Reader
+  if (!isReader && !isAdmin) {
+    const butterflies = document.createElement('div');
+    butterflies.className = 'pm-butterflies';
+    butterflies.setAttribute('aria-hidden', 'true');
+
+    butterflies.innerHTML = Array.from(
+      { length: 4 },
+      (_, i) =>
+        `<span class="pm-butterfly pm-butterfly-${i + 1}">🦋</span>`
+    ).join('');
+
+    document.body.appendChild(butterflies);
+  }
+
+  // Falling cherry blossoms on Home and Library
+  if (isHome || isLibrary) {
+    const petals = document.createElement('div');
+    petals.className = 'pm-petals';
+    petals.setAttribute('aria-hidden', 'true');
+
+    petals.innerHTML = Array.from({ length: 18 }, (_, i) => {
+      const left = (i * 37 + 9) % 100;
+      const delay = (i % 9) * -1.7;
+      const duration = 11 + (i % 6) * 2;
+      const size = 10 + (i % 4) * 4;
+
+      return `<span class="pm-petal"
+        style="
+          --petal-left:${left}%;
+          --petal-delay:${delay}s;
+          --petal-duration:${duration}s;
+          --petal-size:${size}px
+        ">✿</span>`;
+    }).join('');
+
+    document.body.appendChild(petals);
+  }
+
+  // Scroll reveal animations
+  if (!isReader && !isAdmin && 'IntersectionObserver' in window) {
+    const revealTargets = [
+      '.hero-content',
+      '.hero-art',
+      'section',
+      '.public-card',
+      '.story-detail-hero',
+      '.chapter-list-item',
+      '.review-card'
+    ].join(',');
+
+    const observer = new IntersectionObserver(
+      (entries, currentObserver) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('pm-revealed');
+            currentObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    const observeReveals = () => {
+      document.querySelectorAll(revealTargets).forEach(element => {
+        if (!element.classList.contains('pm-reveal-ready')) {
+          element.classList.add('pm-reveal-ready');
+          observer.observe(element);
+        }
+      });
+    };
+
+    observeReveals();
+
+    const contentObserver = new MutationObserver(observeReveals);
+
+    contentObserver.observe(app, {
+      childList: true,
+      subtree: true
+    });
+  }
+}
+
 // FIX INTERNAL LINKS FOR GITHUB PAGES
 document.addEventListener('click', (event) => {
   const link = event.target instanceof Element
@@ -72,6 +408,7 @@ document.addEventListener('click', (event) => {
 
 // MAIN ROUTER
 async function startApp() {
+  setupSiteAnimations();
 
   if (path === '/admin/profile') {
     await renderProfile(app, supabase);
@@ -154,7 +491,6 @@ async function startApp() {
 
 // HOMEPAGE
 async function renderHome() {
-
   const escapeHTML = (value = '') =>
     String(value).replace(/[&<>"']/g, (char) => ({
       '&': '&amp;',
@@ -355,9 +691,7 @@ async function renderHome() {
 
   // MOBILE MENU STYLES
   if (!document.querySelector('#pain-mobile-menu-styles')) {
-
     const menuStyles = document.createElement('style');
-
     menuStyles.id = 'pain-mobile-menu-styles';
 
     menuStyles.textContent = `
@@ -381,7 +715,6 @@ async function renderHome() {
       }
 
       @media (max-width: 760px) {
-
         .navbar {
           position: sticky;
           justify-content: space-between;
@@ -436,7 +769,6 @@ async function renderHome() {
   const navLinks = app.querySelector('#main-nav');
 
   menuToggle.addEventListener('click', () => {
-
     const isOpen = navbar.classList.toggle('menu-open');
 
     menuToggle.textContent = isOpen ? '✕' : '☰';
@@ -452,29 +784,19 @@ async function renderHome() {
         ? 'Close navigation menu'
         : 'Open navigation menu'
     );
-
   });
 
   navLinks.querySelectorAll('a').forEach(link => {
-
     link.addEventListener('click', () => {
-
       navbar.classList.remove('menu-open');
-
       menuToggle.textContent = '☰';
 
-      menuToggle.setAttribute(
-        'aria-expanded',
-        'false'
-      );
-
+      menuToggle.setAttribute('aria-expanded', 'false');
       menuToggle.setAttribute(
         'aria-label',
         'Open navigation menu'
       );
-
     });
-
   });
 
   // LOAD HOMEPAGE DATA
@@ -483,7 +805,6 @@ async function renderHome() {
     worksResult,
     announcementsResult
   ] = await Promise.all([
-
     supabase.from('author_profile')
       .select('*')
       .eq('id', 1)
@@ -503,7 +824,6 @@ async function renderHome() {
       .eq('status', 'published')
       .order('published_at', { ascending: false })
       .limit(3)
-
   ]);
 
   const profile = profileResult.data;
@@ -518,7 +838,6 @@ async function renderHome() {
 
   // AUTHOR PROFILE
   if (profile) {
-
     const intro = app.querySelector('#homepage-intro');
     const author = app.querySelector('#homepage-author');
 
@@ -530,133 +849,4 @@ async function renderHome() {
       ${
         profile.profile_photo_url
           ? `<img
-              src="${escapeHTML(profile.profile_photo_url)}"
-              alt="Author profile"
-              style="width:120px;height:120px;object-fit:cover;border-radius:50%;margin-bottom:20px"
-            >`
-          : ''
-      }
-
-      <h2>
-        Welcome to my little<br>
-        <em>corner of words.</em>
-      </h2>
-
-      <h3>${escapeHTML(profile.display_name || '')}</h3>
-
-      <p>${escapeHTML(profile.tagline || '')}</p>
-    `;
-  }
-
-  // FEATURED STORIES
-  const worksContainer = app.querySelector('#homepage-works');
-
-  if (worksResult.error) {
-
-    worksContainer.textContent =
-      'Stories could not be loaded.';
-
-  } else if (!works.length) {
-
-    worksContainer.innerHTML = `
-      <div class="empty-library">
-        <span class="empty-icon">✿</span>
-        <h3>Every book begins with a page.</h3>
-        <p>
-          New stories and chapters will find their home here.
-        </p>
-      </div>
-    `;
-
-  } else {
-
-    worksContainer.innerHTML = works.map(work => `
-      <article class="public-card">
-
-        ${
-          work.cover_url
-            ? `<img
-                src="${escapeHTML(work.cover_url)}"
-                alt="${escapeHTML(work.title)} cover"
-              >`
-            : ''
-        }
-
-        <div class="public-card-content">
-
-          <span class="eyebrow">
-            ${escapeHTML(work.category || 'Story')}
-          </span>
-
-          <h3>${escapeHTML(work.title)}</h3>
-
-          <p>${escapeHTML(work.synopsis || '')}</p>
-
-          <a href="/story?slug=${encodeURIComponent(work.slug)}">
-            Read story ↗
-          </a>
-
-        </div>
-
-      </article>
-    `).join('');
-
-  }
-
-  // ANNOUNCEMENTS
-  const announcementContainer =
-    app.querySelector('#announcement-list');
-
-  if (announcementsResult.error) {
-
-    announcementContainer.textContent =
-      'Updates could not be loaded.';
-
-  } else if (!announcements.length) {
-
-    announcementContainer.innerHTML =
-      '<p>No announcements yet. Stay tuned! ♡</p>';
-
-  } else {
-
-    announcementContainer.innerHTML =
-      announcements.map(item => `
-        <article
-          class="public-card"
-          style="margin:15px 0;padding:20px"
-        >
-
-          <h3>${escapeHTML(item.title)}</h3>
-
-          <p>${escapeHTML(item.body || '')}</p>
-
-          ${
-            item.published_at
-              ? `<small>
-                  ${escapeHTML(
-                    new Date(item.published_at).toLocaleDateString()
-                  )}
-                </small>`
-              : ''
-          }
-
-        </article>
-      `).join('');
-
-  }
-}
-
-// START APPLICATION
-startApp().catch((error) => {
-
-  console.error('Application startup error:', error);
-
-  app.innerHTML = `
-    <main style="padding:40px;text-align:center">
-      <h2>Something went wrong.</h2>
-      <p>Please refresh the page or try again later.</p>
-    </main>
-  `;
-
-});
-  
+              src="${escapeHTML(profile.profile_p
