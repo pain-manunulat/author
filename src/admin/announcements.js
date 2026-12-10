@@ -24,8 +24,8 @@ export async function renderAnnouncements(app, supabase) {
         <a class="sidebar-link" href="/admin/works">My Works</a>
         <a class="sidebar-link" href="/admin/chapters">Chapters</a>
         <a class="sidebar-link" href="/admin/reviews">Reviews</a>
-        <a class="sidebar-link" href="/admin/profile">Author Profile</a>
-        <a class="sidebar-link active" href="/admin/announcements">Announcements</a>
+<a class="sidebar-link active" href="/admin/announcements">Announcements</a>
+<a class="sidebar-link" href="/admin/profile">Author Profile</a>
         <a class="sidebar-link" href="/">View Website</a>
         <a class="sidebar-link sidebar-logout" id="logout">Log out</a>
       </aside>
