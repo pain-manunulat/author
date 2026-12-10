@@ -11,6 +11,7 @@ import { renderProfile } from './admin/profile.js';
 import { renderReviews } from './admin/reviews.js';
 import { renderAnnouncements } from './admin/announcements.js';
 import { renderLibrary } from './pages/library.js';
+import { renderStory } from './pages/story.js';
 
 const app = document.querySelector('#app');
 const path = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -69,6 +70,11 @@ if (
 
   if (path === '/library') {
   await renderLibrary(app, supabase);
+  return;
+  }
+
+  if (path === '/story') {
+  await renderStory(app, supabase);
   return;
   }
 
