@@ -12,6 +12,7 @@ import { renderReviews } from './admin/reviews.js';
 import { renderAnnouncements } from './admin/announcements.js';
 import { renderLibrary } from './pages/library.js';
 import { renderStory } from './pages/story.js';
+import { renderReader } from './pages/reader.js';
 
 const app = document.querySelector('#app');
 const path = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -19,8 +20,8 @@ const path = window.location.pathname.replace(/\/+$/, '') || '/';
 async function startApp() {
 
   if (path === '/admin/profile') {
-  await renderProfile(app, supabase);
-  return;
+    await renderProfile(app, supabase);
+    return;
   }
 
   if (path === '/admin') {
@@ -34,50 +35,57 @@ async function startApp() {
   }
 
   if (path === '/admin/works') {
-  await renderWorks(app, supabase);
-  return;
-}
+    await renderWorks(app, supabase);
+    return;
+  }
 
-if (
-  path === '/admin/works/new' ||
-  path === '/admin/works/edit'
-) {
-  await renderWorkEditor(app, supabase);
-  return;
-}
+  if (
+    path === '/admin/works/new' ||
+    path === '/admin/works/edit'
+  ) {
+    await renderWorkEditor(app, supabase);
+    return;
+  }
 
   if (path === '/admin/chapters') {
-  await renderChapters(app, supabase);
-  return;
-}
+    await renderChapters(app, supabase);
+    return;
+  }
 
-if (
-  path === '/admin/chapters/new' ||
-  path === '/admin/chapters/edit'
-) {
-  await renderChapterEditor(app, supabase);
-  return;
-}
+  if (
+    path === '/admin/chapters/new' ||
+    path === '/admin/chapters/edit'
+  ) {
+    await renderChapterEditor(app, supabase);
+    return;
+  }
+
   if (path === '/admin/reviews') {
-  await renderReviews(app, supabase);
-  return;
+    await renderReviews(app, supabase);
+    return;
   }
 
   if (path === '/admin/announcements') {
-  await renderAnnouncements(app, supabase);
-  return;
+    await renderAnnouncements(app, supabase);
+    return;
   }
 
   if (path === '/library') {
-  await renderLibrary(app, supabase);
-  return;
+    await renderLibrary(app, supabase);
+    return;
   }
 
   if (path === '/story') {
-  await renderStory(app, supabase);
-  return;
+    await renderStory(app, supabase);
+    return;
   }
 
+  if (path === '/read') {
+    await renderReader(app, supabase);
+    return;
+  }
+
+  // FALLBACK HOMEPAGE
   renderHome();
 }
 
@@ -201,3 +209,4 @@ startApp().catch((error) => {
     </main>
   `;
 });
+  
