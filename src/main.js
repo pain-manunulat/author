@@ -13,6 +13,7 @@ import { renderAnnouncements } from './admin/announcements.js';
 import { renderLibrary } from './pages/library.js';
 import { renderStory } from './pages/story.js';
 import { renderReader } from './pages/reader.js';
+import { renderAbout } from './pages/about.js';
 
 const app = document.querySelector('#app');
 const path = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -83,6 +84,11 @@ async function startApp() {
   if (path === '/read') {
     await renderReader(app, supabase);
     return;
+  }
+
+  if (path === '/about') {
+  await renderAbout(app, supabase);
+  return;
   }
 
   // FALLBACK HOMEPAGE
