@@ -55,6 +55,7 @@ export async function renderChapterEditor(app, supabase) {
         <a class="sidebar-link" href="/admin/works">▤ My Works</a>
         <a class="sidebar-link active" href="/admin/chapters">▧ Chapters</a>
         <a class="sidebar-link" href="/admin/reviews">♡ Reviews</a>
+        <a class="sidebar-link" href="/admin/announcements">✧ Announcements</a>
         <p class="sidebar-label">SETTINGS</p>
         <a class="sidebar-link" href="/admin/profile">✿ Author Profile</a>
         <button class="sidebar-logout" id="logout-button">↪ Sign out</button>
