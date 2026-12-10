@@ -10,6 +10,7 @@ import { renderChapterEditor } from './admin/chapter-editor.js';
 import { renderProfile } from './admin/profile.js';
 import { renderReviews } from './admin/reviews.js';
 import { renderAnnouncements } from './admin/announcements.js';
+import { renderLibrary } from './pages/library.js';
 
 const app = document.querySelector('#app');
 const path = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -63,6 +64,11 @@ if (
 
   if (path === '/admin/announcements') {
   await renderAnnouncements(app, supabase);
+  return;
+  }
+
+  if (path === '/library') {
+  await renderLibrary(app, supabase);
   return;
   }
 
