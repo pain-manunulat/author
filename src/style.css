@@ -1812,3 +1812,352 @@ a {
   margin-top: -8px;
 }
 
+
+/* =========================================
+   PAIN MANUNULAT — HOMEPAGE DESIGN REFRESH
+========================================= */
+
+#app:has(.hero) {
+  --home-rose: #ad5c80;
+  --home-ink: #503747;
+  overflow: hidden;
+}
+
+#app:has(.hero) .navbar {
+  min-height: 88px;
+  padding-inline: 7%;
+  background: rgba(255, 250, 252, .94);
+  border-bottom: 1px solid #f0dce6;
+}
+
+#app:has(.hero) .brand-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f5dce7, #e9bfd1);
+  box-shadow: 0 5px 16px #9d52761f;
+}
+
+#app:has(.hero) .nav-links {
+  gap: 30px;
+}
+
+#app:has(.hero) .nav-links a {
+  transition: color .25s ease;
+}
+
+#app:has(.hero) .nav-links a:hover {
+  color: var(--home-rose);
+}
+
+#app:has(.hero) .nav-button,
+#app:has(.hero) .primary-button {
+  border-radius: 999px;
+  padding: 14px 23px;
+  background: linear-gradient(135deg, #a64f76, #c47b9b);
+  box-shadow: 0 8px 20px #9745692b;
+}
+
+#app:has(.hero) .hero {
+  position: relative;
+  min-height: 680px;
+  padding: 90px 10%;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 55px;
+  background:
+    radial-gradient(ellipse at 83% 32%, #f1d3e1 0, transparent 37%),
+    radial-gradient(ellipse at 5% 95%, #f8e7ee 0, transparent 34%),
+    #fffafc;
+}
+
+#app:has(.hero) .hero .eyebrow {
+  display: inline-block;
+  padding: 9px 14px;
+  border: 1px solid #f0d7e2;
+  border-radius: 999px;
+  background: #ffffffa8;
+  letter-spacing: 2px;
+}
+
+#app:has(.hero) .hero h1 {
+  color: var(--home-ink);
+  font-size: clamp(47px, 6vw, 78px);
+  line-height: 1.08;
+  letter-spacing: -2.5px;
+}
+
+#app:has(.hero) .hero h1 em,
+#app:has(.hero) .intro-section h2 em,
+#app:has(.hero) .section-heading h2 em,
+#app:has(.hero) .contact-section h2 em {
+  color: #b45e83;
+  font-style: italic;
+}
+
+#app:has(.hero) #homepage-intro {
+  max-width: 440px;
+  font-size: 15px;
+  line-height: 2;
+}
+
+#app:has(.hero) .hero-art {
+  min-height: 460px;
+  isolation: isolate;
+}
+
+#app:has(.hero) .hero-art::before {
+  content: "";
+  position: absolute;
+  width: 360px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #eecada9e, #f8e7ef20 68%, transparent 70%);
+  z-index: -1;
+}
+
+#app:has(.hero) .book-card {
+  width: 275px;
+  height: 375px;
+  padding: 32px;
+  border-radius: 5px 17px 17px 5px;
+  background:
+    radial-gradient(circle at 78% 18%, #ffffff38, transparent 34%),
+    linear-gradient(145deg, #d59ab4, #b66e91 48%, #81435f);
+  box-shadow: 18px 25px 55px #773b573d;
+  transition: transform .4s ease;
+}
+
+#app:has(.hero) .book-card:hover {
+  transform: rotate(0deg) translateY(-7px);
+}
+
+#app:has(.hero) .book-flower {
+  font-size: 67px;
+}
+
+#app:has(.hero) .decoration-one,
+#app:has(.hero) .decoration-two {
+  animation: home-flower-float 6s ease-in-out infinite;
+}
+
+@keyframes home-flower-float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-12px) rotate(8deg); }
+}
+
+#app:has(.hero) .intro-section {
+  padding: 95px 20px;
+  text-align: center;
+  background: white;
+}
+
+#app:has(.hero) .intro-section h2,
+#app:has(.hero) .section-heading h2,
+#app:has(.hero) .contact-section h2 {
+  color: #563c4d;
+  font-size: clamp(34px, 4.5vw, 53px);
+  line-height: 1.2;
+}
+
+#app:has(.hero) .intro-section p {
+  margin-inline: auto;
+}
+
+#app:has(.hero) .text-link {
+  display: inline-block;
+  margin-top: 22px;
+  color: #a65379;
+  font-weight: 600;
+  border-bottom: 1px solid #e2b9cb;
+  padding-bottom: 5px;
+}
+
+#app:has(.hero) .library-section {
+  padding: 85px 9%;
+  background: linear-gradient(180deg, #fff8fb, #fdf1f6);
+}
+
+#app:has(.hero) .section-heading {
+  align-items: end;
+  margin-bottom: 35px;
+}
+
+#app:has(.hero) .public-grid {
+  gap: 25px;
+}
+
+#app:has(.hero) .public-card {
+  border: 1px solid #f0dce6;
+  border-radius: 17px;
+  background: white;
+  box-shadow: 0 10px 30px #75455b0e;
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+#app:has(.hero) .public-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 17px 35px #75455b1c;
+}
+
+#app:has(.hero) .public-card img {
+  height: 270px;
+  background: #f5e3eb;
+}
+
+#app:has(.hero) .public-card-content {
+  padding: 23px;
+}
+
+#app:has(.hero) .public-card h3 {
+  font-size: 21px;
+  line-height: 1.35;
+}
+
+#app:has(.hero) .public-card p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+#app:has(.hero) #homepage-announcements {
+  background: white;
+}
+
+#app:has(.hero) #announcement-list {
+  width: min(760px, 90%);
+  margin: 28px auto 0;
+  text-align: left;
+}
+
+#app:has(.hero) .quote-section {
+  padding: 90px 22px;
+  background: linear-gradient(135deg, #87516c, #a96785);
+  color: white;
+  text-align: center;
+}
+
+#app:has(.hero) .quote-section > span {
+  display: block;
+  color: #f1cbdc;
+  font-family: var(--serif);
+  font-size: 75px;
+  line-height: .8;
+}
+
+#app:has(.hero) .quote-section h2 {
+  margin: 15px 0;
+  font-family: var(--serif);
+  font-size: clamp(32px, 5vw, 51px);
+  font-weight: 500;
+}
+
+#app:has(.hero) .quote-section p {
+  color: #ffffffd1;
+  line-height: 1.8;
+}
+
+#app:has(.hero) .contact-section {
+  padding: 95px 22px;
+  text-align: center;
+  background: #fff9fc;
+}
+
+#app:has(.hero) .contact-section .primary-button {
+  margin-top: 18px;
+}
+
+#app:has(.hero) .footer {
+  padding: 35px 7%;
+  background: #fbf0f5;
+  border-top: 1px solid #f0dce6;
+  color: #927989;
+}
+
+@media (max-width: 800px) {
+  #app:has(.hero) .navbar {
+    min-height: 72px;
+    padding-inline: 5%;
+  }
+
+  #app:has(.hero) .hero {
+    min-height: auto;
+    padding: 65px 7% 50px;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    text-align: center;
+  }
+
+  #app:has(.hero) #homepage-intro {
+    margin-inline: auto;
+  }
+
+  #app:has(.hero) .hero-actions {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  #app:has(.hero) .hero-note {
+    margin-top: 30px;
+  }
+
+  #app:has(.hero) .hero-art {
+    min-height: 390px;
+  }
+
+  #app:has(.hero) .library-section {
+    padding-inline: 6%;
+  }
+
+  #app:has(.hero) .public-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  #app:has(.hero) .public-card img {
+    height: 205px;
+  }
+
+  #app:has(.hero) .public-card-content {
+    padding: 15px;
+  }
+
+  #app:has(.hero) .public-card h3 {
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 430px) {
+  #app:has(.hero) .hero h1 {
+    font-size: 44px;
+    letter-spacing: -1.8px;
+  }
+
+  #app:has(.hero) .book-card {
+    width: 230px;
+    height: 320px;
+    padding: 27px;
+  }
+
+  #app:has(.hero) .public-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #app:has(.hero) .public-card img {
+    height: 250px;
+  }
+
+  #app:has(.hero) .section-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app:has(.hero) *,
+  #app:has(.hero) *::before,
+  #app:has(.hero) *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
