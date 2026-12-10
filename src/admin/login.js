@@ -11,20 +11,12 @@ export function renderAdminLogin(app, supabase) {
 
         <form id="admin-login-form">
           <label for="email">Email address</label>
-          <input
-            id="email"
-            type="email"
-            placeholder="Your administrator email"
-            required
-          />
+          <input id="email" type="email"
+            placeholder="Your administrator email" required />
 
           <label for="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            placeholder="Your password"
-            required
-          />
+          <input id="password" type="password"
+            placeholder="Your password" required />
 
           <button type="submit" id="login-button">
             Sign in to dashboard
@@ -47,7 +39,6 @@ export function renderAdminLogin(app, supabase) {
 
     button.disabled = true;
     button.textContent = 'Signing in...';
-    message.textContent = '';
 
     const email = document.querySelector('#email').value.trim();
     const password = document.querySelector('#password').value;
@@ -60,17 +51,14 @@ export function renderAdminLogin(app, supabase) {
 
       if (error) throw error;
 
-      const { data: admin, error: adminError } = await supabase
-        .from('author_admins')
-        .select('user_id')
-        .eq('user_id', data.user.id)
-        .maybeSingle();
+      const { data: isAdmin, error: adminError } =
+        await supabase.rpc('is_author_admin');
 
       if (adminError) throw adminError;
 
-      if (!admin) {
+      if (!isAdmin) {
         await supabase.auth.signOut();
-        throw new Error('This account is not authorized as an administrator.');
+        throw new Error('This account is not an authorized administrator.');
       }
 
       window.location.href = '/admin/dashboard';
