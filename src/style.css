@@ -1737,3 +1737,78 @@ a {
     text-align: center;
   }
   }
+
+
+/* READER REVIEW FORM */
+
+.reader-reviews-section form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+  max-width: 650px;
+}
+
+.reader-reviews-section form label {
+  font-weight: 600;
+  color: #75465f;
+  margin-top: 8px;
+}
+
+.reader-reviews-section form input,
+.reader-reviews-section form select,
+.reader-reviews-section form textarea {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #e8c8d8;
+  border-radius: 12px;
+  background: #fffafd;
+  color: #493541;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.reader-reviews-section form input:focus,
+.reader-reviews-section form select:focus,
+.reader-reviews-section form textarea:focus {
+  outline: 2px solid #e8a9c7;
+  border-color: #d98bb1;
+}
+
+.reader-reviews-section form textarea {
+  resize: vertical;
+  min-height: 130px;
+}
+
+.reader-reviews-section form button {
+  border: none;
+  border-radius: 30px;
+  padding: 14px 24px;
+  background: #d98bb1;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.reader-reviews-section form button:hover {
+  background: #c8759e;
+}
+
+.reader-reviews-section form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#review-form-message {
+  color: #75465f;
+  font-weight: 600;
+}
+
+.review-email {
+  font-size: 0.85rem;
+  color: #98798a;
+  margin-top: -8px;
+}
+
