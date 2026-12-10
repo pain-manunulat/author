@@ -5,7 +5,12 @@ export async function renderReader(app, supabase) {
   const chapterId = params.get('chapter');
 
   if (!workId || !chapterId) {
-    app.innerHTML = '<p>Chapter not found. <a href="/library">Return to Library</a></p>';
+    app.innerHTML = `
+      <main class="library-empty">
+        <h2>Chapter not found.</h2>
+        <a href="/library">Return to Library</a>
+      </main>
+    `;
     return;
   }
 
@@ -13,10 +18,15 @@ export async function renderReader(app, supabase) {
     <div class="reader-page" id="reader-page">
       <header class="reader-header">
         <a href="/library" class="reader-logo">PAIN MANUNULAT</a>
-        <button id="reader-theme">Dark Mode</button>
+        <button id="reader-theme" type="button">Dark Mode</button>
       </header>
 
-      <div class="reader-progress-track">
+      <div class="reader-progress-track"
+           role="progressbar"
+           aria-label="Reading progress"
+           aria-valuemin="0"
+           aria-valuemax="100"
+           aria-valuenow="0">
         <div id="reader-progress"></div>
       </div>
 
@@ -31,10 +41,14 @@ export async function renderReader(app, supabase) {
         </div>
 
         <div class="reader-controls">
-          <button id="font-decrease" aria-label="Decrease font size">A−</button>
+          <button id="font-decrease" type="button"
+                  aria-label="Decrease font size">A−</button>
           <span id="font-size-label">18px</span>
-          <button id="font-increase" aria-label="Increase font size">A+</button>
-          <button id="line-spacing">Change Line Spacing</button>
+          <button id="font-increase" type="button"
+                  aria-label="Increase font size">A+</button>
+          <button id="line-spacing" type="button">
+            Line Spacing: 1.9
+          </button>
         </div>
 
         <article id="reader-content" class="reader-text">
@@ -42,8 +56,12 @@ export async function renderReader(app, supabase) {
         </article>
 
         <nav class="reader-navigation">
-          <a id="previous-chapter" href="#">← Previous Chapter</a>
-          <a id="next-chapter" href="#">Next Chapter →</a>
+          <a id="previous-chapter" href="#">
+            ← Previous Chapter
+          </a>
+          <a id="next-chapter" href="#">
+            Next Chapter →
+          </a>
         </nav>
       </main>
 
@@ -56,16 +74,7 @@ export async function renderReader(app, supabase) {
   const page = document.getElementById('reader-page');
   const content = document.getElementById('reader-content');
   const progress = document.getElementById('reader-progress');
-
-  function escapeHTML(value) {
-    return String(value ?? '').replace(/[&<>"']/g, character => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#039;'
-    })[character]);
-  }
+  const progressTrack = document.querySelector('.reader-progress-track');
 
   const { data: work, error: workError } = await supabase
     .from('works')
@@ -104,15 +113,19 @@ export async function renderReader(app, supabase) {
 
   document.title = `${chapter.title} | ${work.title}`;
 
-  document.getElementById('reader-story-title').textContent = work.title;
+  document.getElementById('reader-story-title').textContent =
+    work.title;
+
   document.getElementById('reader-chapter-title').textContent =
     `Chapter ${chapter.chapter_number}: ${chapter.title}`;
 
   document.getElementById('back-to-story').href =
     `/story?slug=${encodeURIComponent(work.slug)}`;
 
-  content.textContent = chapter.content || 'This chapter has no content yet.';
+  content.textContent =
+    chapter.content || 'This chapter has no content yet.';
 
+  // Chapter navigation
   const previous = chapters[currentIndex - 1];
   const next = chapters[currentIndex + 1];
 
@@ -135,56 +148,81 @@ export async function renderReader(app, supabase) {
 
   // Font size controls
   let fontSize = 18;
+
   const fontLabel = document.getElementById('font-size-label');
+  const increaseButton = document.getElementById('font-increase');
+  const decreaseButton = document.getElementById('font-decrease');
 
   function updateFontSize() {
     content.style.fontSize = `${fontSize}px`;
     fontLabel.textContent = `${fontSize}px`;
+
+    decreaseButton.disabled = fontSize <= 14;
+    increaseButton.disabled = fontSize >= 28;
   }
 
-  document.getElementById('font-increase').addEventListener('click', () => {
+  increaseButton.addEventListener('click', () => {
     fontSize = Math.min(fontSize + 2, 28);
     updateFontSize();
   });
 
-  document.getElementById('font-decrease').addEventListener('click', () => {
+  decreaseButton.addEventListener('click', () => {
     fontSize = Math.max(fontSize - 2, 14);
     updateFontSize();
   });
 
-  // Line spacing control
-  let lineSpacing = 1.9;
+  updateFontSize();
 
-  document.getElementById('line-spacing').addEventListener('click', event => {
-    lineSpacing = lineSpacing === 1.9 ? 1.6 :
-      lineSpacing === 1.6 ? 2.2 : 1.9;
+  // Line spacing controls
+  const spacingOptions = [1.6, 1.9, 2.2];
+  let spacingIndex = 1;
 
-    content.style.lineHeight = lineSpacing;
-    event.currentTarget.textContent =
-      `Line Spacing: ${lineSpacing}`;
+  const spacingButton = document.getElementById('line-spacing');
+
+  function updateLineSpacing() {
+    const spacing = spacingOptions[spacingIndex];
+    content.style.lineHeight = spacing;
+    spacingButton.textContent = `Line Spacing: ${spacing}`;
+  }
+
+  spacingButton.addEventListener('click', () => {
+    spacingIndex = (spacingIndex + 1) % spacingOptions.length;
+    updateLineSpacing();
   });
+
+  updateLineSpacing();
 
   // Light and dark reading modes
   const themeButton = document.getElementById('reader-theme');
 
   themeButton.addEventListener('click', () => {
     const isDark = page.classList.toggle('reader-dark');
-    themeButton.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+
+    themeButton.textContent = isDark
+      ? 'Light Mode'
+      : 'Dark Mode';
   });
 
   // Reading progress
   function updateProgress() {
-    const scrollable = document.documentElement.scrollHeight -
-      window.innerHeight;
+    const scrollable =
+      document.documentElement.scrollHeight - window.innerHeight;
 
     const percentage = scrollable > 0
       ? (window.scrollY / scrollable) * 100
       : 0;
 
-    progress.style.width = `${Math.min(100, Math.max(0, percentage))}%`;
+    const safePercentage = Math.min(100, Math.max(0, percentage));
+
+    progress.style.width = `${safePercentage}%`;
+
+    progressTrack.setAttribute(
+      'aria-valuenow',
+      String(Math.round(safePercentage))
+    );
   }
 
-  window.addEventListener('scroll', updateProgress);
+  window.addEventListener('scroll', updateProgress, { passive: true });
+
   updateProgress();
     }
-      
