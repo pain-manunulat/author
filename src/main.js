@@ -20,6 +20,19 @@ async function startApp() {
     return;
   }
 
+  if (path === '/admin/works') {
+  await renderWorks(app, supabase);
+  return;
+}
+
+if (
+  path === '/admin/works/new' ||
+  path === '/admin/works/edit'
+) {
+  await renderWorkEditor(app, supabase);
+  return;
+}
+
   renderHome();
 }
 
