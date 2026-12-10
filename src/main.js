@@ -5,11 +5,14 @@ import { renderAdminLogin } from './admin/login.js';
 import { renderDashboard } from './admin/dashboard.js';
 import { renderWorks } from './admin/works.js';
 import { renderWorkEditor } from './admin/work-editor.js';
+import { renderChapters } from './admin/chapters.js';
+import { renderChapterEditor } from './admin/chapter-editor.js';
 
 const app = document.querySelector('#app');
 const path = window.location.pathname.replace(/\/+$/, '') || '/';
 
 async function startApp() {
+
   if (path === '/admin') {
     await renderAdminLogin(app, supabase);
     return;
@@ -30,6 +33,19 @@ if (
   path === '/admin/works/edit'
 ) {
   await renderWorkEditor(app, supabase);
+  return;
+}
+
+  if (path === '/admin/chapters') {
+  await renderChapters(app, supabase);
+  return;
+}
+
+if (
+  path === '/admin/chapters/new' ||
+  path === '/admin/chapters/edit'
+) {
+  await renderChapterEditor(app, supabase);
   return;
 }
 
