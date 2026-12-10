@@ -3,6 +3,8 @@ import './style.css';
 import { supabase } from './config/supabase.js';
 import { renderAdminLogin } from './admin/login.js';
 import { renderDashboard } from './admin/dashboard.js';
+import { renderWorks } from './admin/works.js';
+import { renderWorkEditor } from './admin/work-editor.js';
 
 const app = document.querySelector('#app');
 const path = window.location.pathname.replace(/\/+$/, '') || '/';
