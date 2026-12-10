@@ -29,24 +29,15 @@ export async function renderDashboard(app, supabase) {
 
         <p class="sidebar-label">WORKSPACE</p>
 
-        <a class="sidebar-link active" href="/admin/dashboard">
-          ◈ Overview
-        </a>
-        <a class="sidebar-link" href="/admin/works">
-          ▤ My Works
-        </a>
-        <a class="sidebar-link" href="/admin/chapters">
-          ▧ Chapters
-        </a>
-        <a class="sidebar-link" href="/admin/reviews">
-          ♡ Reviews
-        </a>
+        <a class="sidebar-link active" href="/admin/dashboard">◈ Overview</a>
+        <a class="sidebar-link" href="/admin/works">▤ My Works</a>
+        <a class="sidebar-link" href="/admin/chapters">▧ Chapters</a>
+        <a class="sidebar-link" href="/admin/reviews">♡ Reviews</a>
+        <a class="sidebar-link" href="/admin/announcements">✧ Announcements</a>
 
         <p class="sidebar-label">SETTINGS</p>
 
-        <a class="sidebar-link" href="/admin/profile">
-          ✿ Author Profile
-        </a>
+        <a class="sidebar-link" href="/admin/profile">✿ Author Profile</a>
 
         <button class="sidebar-logout" id="logout-button">
           ↪ Sign out
@@ -68,7 +59,7 @@ export async function renderDashboard(app, supabase) {
 
         <section class="dashboard-stats">
           <article class="stat-card">
-            <span>Published & draft works</span>
+            <span>Published &amp; draft works</span>
             <strong>${works}</strong>
             <small>Your literary collection</small>
           </article>
@@ -104,6 +95,7 @@ export async function renderDashboard(app, supabase) {
             <a href="/admin/works/new">＋<span>Create a story</span></a>
             <a href="/admin/chapters">▧<span>Manage chapters</span></a>
             <a href="/admin/reviews">♡<span>Moderate reviews</span></a>
+            <a href="/admin/announcements">✧<span>Manage announcements</span></a>
             <a href="/admin/profile">✿<span>Edit author profile</span></a>
           </div>
         </section>
@@ -116,4 +108,4 @@ export async function renderDashboard(app, supabase) {
       await supabase.auth.signOut();
       window.location.href = '/admin';
     });
-    }
+}
