@@ -7,11 +7,17 @@ import { renderWorks } from './admin/works.js';
 import { renderWorkEditor } from './admin/work-editor.js';
 import { renderChapters } from './admin/chapters.js';
 import { renderChapterEditor } from './admin/chapter-editor.js';
+import { renderProfile } from './admin/profile.js';
 
 const app = document.querySelector('#app');
 const path = window.location.pathname.replace(/\/+$/, '') || '/';
 
 async function startApp() {
+
+  if (path === '/admin/profile') {
+  await renderProfile(app, supabase);
+  return;
+  }
 
   if (path === '/admin') {
     await renderAdminLogin(app, supabase);
