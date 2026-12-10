@@ -175,8 +175,9 @@ export async function renderLibrary(app, supabase) {
     const language = languageFilter.value;
 
     const filtered = stories.filter(work => {
-      const matchesSearch =
-        const matchesSearch =
+  const matchesSearch =
+    work.title.toLowerCase().includes(query) ||
+    (work.synopsis || '').toLowerCase().includes(query);
   work.title.toLowerCase().includes(query) ||
   (work.synopsis || '').toLowerCase().includes(query);
 
