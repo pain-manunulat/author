@@ -15,8 +15,60 @@ import { renderReader } from './pages/reader.js';
 import { renderAbout } from './pages/about.js';
 import { renderContact } from './pages/contact.js';
 
+// GITHUB PAGES CONFIGURATION
+const BASE_PATH = '/author';
+
 const app = document.querySelector('#app');
-const path = window.location.pathname.replace(/\/+$/, '') || '/';
+
+const path = (
+  window.location.pathname
+    .replace(new RegExp(`^${BASE_PATH}(?=/|$)`), '')
+    .replace(/\/+$/, '') || '/'
+);
+
+// Automatically add /author to internal website links.
+document.addEventListener('click', (event) => {
+  const link = event.target instanceof Element
+    ? event.target.closest('a[href]')
+    : null;
+
+  if (
+    !link ||
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    link.target === '_blank' ||
+    link.hasAttribute('download')
+  ) {
+    return;
+  }
+
+  const href = link.getAttribute('href');
+
+  if (!href || href.startsWith('#')) return;
+
+  const destination = new URL(href, window.location.href);
+
+  if (destination.origin !== window.location.origin) return;
+
+  if (
+    destination.pathname === BASE_PATH ||
+    destination.pathname.startsWith(BASE_PATH + '/')
+  ) {
+    return;
+  }
+
+  event.preventDefault();
+
+  window.location.href =
+    BASE_PATH +
+    destination.pathname +
+    destination.search +
+    destination.hash;
+});
 
 async function startApp() {
 
@@ -87,21 +139,21 @@ async function startApp() {
   }
 
   if (path === '/about') {
-  await renderAbout(app, supabase);
-  return;
+    await renderAbout(app, supabase);
+    return;
   }
 
   if (path === '/contact') {
-  await renderContact(app, supabase);
-  return;
+    await renderContact(app, supabase);
+    return;
   }
 
   // FALLBACK HOMEPAGE
   await renderHome();
 }
 
-
 async function renderHome() {
+
   const escapeHTML = (value = '') =>
     String(value).replace(/[&<>"']/g, (char) => ({
       '&': '&amp;',
@@ -325,7 +377,6 @@ async function renderHome() {
   }
 }
 
-
 startApp().catch((error) => {
   console.error('Application startup error:', error);
 
@@ -336,4 +387,4 @@ startApp().catch((error) => {
     </main>
   `;
 });
-  
+        
