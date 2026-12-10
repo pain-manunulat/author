@@ -98,7 +98,7 @@ async function startApp() {
   }
 
   // FALLBACK HOMEPAGE
-  await unction ();
+  await renderHome();
 }
 
 
