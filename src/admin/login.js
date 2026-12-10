@@ -2,118 +2,98 @@
 export function renderAdminLogin(app, supabase) {
   app.innerHTML = `
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 
-      .pm-login-page,
+      .pm-login-page {
+        min-height: 100vh;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        position: relative;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 10% 15%, #f9dce8 0, transparent 30%),
+          radial-gradient(circle at 90% 85%, #f4d6e5 0, transparent 32%),
+          #fff8fb;
+        font-family: 'DM Sans', sans-serif;
+        color: #493542;
+      }
+
       .pm-login-page * {
         box-sizing: border-box;
       }
 
-      .pm-login-page {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 32px 20px;
-        position: relative;
-        overflow: hidden;
-        background:
-          radial-gradient(circle at 10% 15%, #f8dce7 0, transparent 32%),
-          radial-gradient(circle at 90% 85%, #f4d9e5 0, transparent 30%),
-          #fff7fa;
-        font-family: 'DM Sans', sans-serif;
-        color: #573d49;
-      }
-
       .pm-login-decoration {
         position: absolute;
-        color: #e8b5c8;
-        opacity: .45;
-        font-size: 100px;
+        color: #e9b5cc;
+        opacity: .55;
         pointer-events: none;
-        user-select: none;
+        font-size: 100px;
       }
 
       .pm-login-decoration.one {
-        top: 5%;
-        left: 7%;
-        transform: rotate(-18deg);
+        top: 35px;
+        left: 35px;
+        transform: rotate(-20deg);
       }
 
       .pm-login-decoration.two {
-        right: 7%;
-        bottom: 5%;
-        transform: rotate(20deg);
+        bottom: 25px;
+        right: 35px;
+        transform: rotate(25deg);
       }
 
       .pm-login-card {
-        width: 100%;
-        max-width: 440px;
-        padding: 48px 42px 38px;
         position: relative;
         z-index: 1;
-        background: rgba(255, 255, 255, .88);
-        border: 1px solid #f0d8e2;
+        width: 100%;
+        max-width: 440px;
+        padding: 48px 42px;
+        border: 1px solid #f1dce6;
         border-radius: 25px;
-        box-shadow: 0 18px 60px rgba(139, 83, 107, .12);
+        background: rgba(255, 255, 255, .88);
+        box-shadow: 0 22px 65px rgba(137, 75, 104, .12);
         text-align: center;
-        backdrop-filter: blur(12px);
-        animation: pm-login-appear .65s ease both;
-      }
-
-      @keyframes pm-login-appear {
-        from {
-          opacity: 0;
-          transform: translateY(18px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      .pm-login-flower {
-        width: 62px;
-        height: 62px;
-        margin: 0 auto 19px;
-        display: grid;
-        place-items: center;
-        border-radius: 50%;
-        background: #fff0f5;
-        color: #c77d9b;
-        font-size: 30px;
       }
 
       .pm-login-brand {
         display: inline-block;
-        color: #9e617d;
-        text-decoration: none;
+        margin-bottom: 38px;
+        color: #a64f78;
         font-family: 'Playfair Display', serif;
-        font-size: 19px;
+        font-size: 18px;
         font-weight: 700;
         letter-spacing: 2px;
+        text-decoration: none;
+      }
+
+      .pm-login-flower {
+        display: block;
+        margin-bottom: 13px;
+        color: #d58aaa;
+        font-size: 30px;
       }
 
       .pm-login-eyebrow {
-        display: block;
-        margin-top: 29px;
-        color: #bd829c;
+        color: #bd7797;
         font-size: 10px;
         font-weight: 700;
         letter-spacing: 3px;
       }
 
       .pm-login-card h1 {
-        margin: 10px 0 9px;
-        color: #593d4b;
+        margin: 13px 0 10px;
+        color: #593b4c;
         font-family: 'Playfair Display', serif;
-        font-size: clamp(34px, 8vw, 42px);
-        font-weight: 500;
+        font-size: clamp(32px, 7vw, 40px);
+        font-weight: 600;
       }
 
       .pm-login-description {
-        margin: 0 0 30px;
-        color: #987d89;
+        margin: 0 0 32px;
+        color: #987d8b;
         font-size: 13px;
         line-height: 1.7;
       }
@@ -125,113 +105,97 @@ export function renderAdminLogin(app, supabase) {
       .pm-login-form label {
         display: block;
         margin: 18px 0 8px;
-        color: #684c5a;
+        color: #725568;
         font-size: 12px;
         font-weight: 700;
       }
 
       .pm-login-form input {
+        display: block;
         width: 100%;
-        min-height: 49px;
-        padding: 13px 15px;
-        border: 1px solid #ead5df;
+        height: 49px;
+        padding: 0 15px;
+        border: 1px solid #ead6e0;
         border-radius: 11px;
         outline: none;
         background: #fffafd;
-        color: #573d49;
-        font: inherit;
+        color: #493542;
+        font-family: 'DM Sans', sans-serif;
         font-size: 13px;
         transition: border-color .2s, box-shadow .2s;
       }
 
       .pm-login-form input:focus {
-        border-color: #c987a4;
-        box-shadow: 0 0 0 3px rgba(201, 135, 164, .13);
+        border-color: #c77fa0;
+        box-shadow: 0 0 0 3px rgba(199, 127, 160, .13);
       }
 
       .pm-login-form input::placeholder {
-        color: #c1aeb8;
+        color: #bba9b3;
       }
 
-      .pm-login-submit {
+      .pm-login-button {
         width: 100%;
-        min-height: 50px;
-        margin-top: 26px;
+        min-height: 49px;
+        margin-top: 27px;
         border: none;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #c987a4, #ad6f8d);
+        border-radius: 11px;
+        background: linear-gradient(135deg, #c77fa0, #a9567e);
+        box-shadow: 0 8px 20px rgba(169, 86, 126, .2);
         color: white;
-        font: inherit;
+        cursor: pointer;
+        font-family: 'DM Sans', sans-serif;
         font-size: 13px;
         font-weight: 700;
-        cursor: pointer;
-        box-shadow: 0 7px 18px rgba(173, 111, 141, .2);
-        transition: transform .2s, box-shadow .2s, opacity .2s;
+        transition: transform .2s, box-shadow .2s;
       }
 
-      .pm-login-submit:hover {
+      .pm-login-button:hover:not(:disabled) {
         transform: translateY(-2px);
-        box-shadow: 0 10px 22px rgba(173, 111, 141, .27);
+        box-shadow: 0 11px 25px rgba(169, 86, 126, .28);
       }
 
-      .pm-login-submit:active {
-        transform: scale(.98);
-      }
-
-      .pm-login-submit:disabled {
+      .pm-login-button:disabled {
         cursor: wait;
-        opacity: .65;
-        transform: none;
+        opacity: .7;
       }
 
       .pm-login-message {
-        min-height: 18px;
-        margin: 14px 0 0;
-        color: #b34f70;
+        min-height: 20px;
+        margin: 13px 0 0;
+        color: #b34d69;
         font-size: 12px;
         line-height: 1.5;
-        overflow-wrap: anywhere;
+        text-align: center;
       }
 
       .pm-login-back {
         display: inline-block;
-        margin-top: 24px;
-        color: #a8758d;
-        text-decoration: none;
+        margin-top: 28px;
+        color: #a56c89;
         font-size: 12px;
+        text-decoration: none;
         transition: color .2s;
       }
 
       .pm-login-back:hover {
-        color: #75465e;
+        color: #75415d;
       }
 
       .pm-login-footer {
         margin-top: 30px;
-        color: #c2a9b5;
+        color: #b99eac;
         font-size: 10px;
-        letter-spacing: 1px;
+        letter-spacing: .5px;
       }
 
       @media (max-width: 480px) {
         .pm-login-card {
-          padding: 39px 25px 30px;
-          border-radius: 20px;
+          padding: 38px 25px;
         }
 
         .pm-login-decoration {
           font-size: 65px;
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .pm-login-card {
-          animation: none;
-        }
-
-        .pm-login-submit,
-        .pm-login-form input {
-          transition: none;
         }
       }
     </style>
@@ -241,51 +205,50 @@ export function renderAdminLogin(app, supabase) {
       <span class="pm-login-decoration two">❀</span>
 
       <section class="pm-login-card">
-        <div class="pm-login-flower">✿</div>
-
         <a href="/author/" class="pm-login-brand">
           P. PAIN MANUNULAT
         </a>
 
+        <span class="pm-login-flower">❀</span>
         <span class="pm-login-eyebrow">PRIVATE AUTHOR SPACE</span>
 
         <h1>Welcome back.</h1>
 
         <p class="pm-login-description">
-          Every story begins with a thought.<br>
-          Continue creating yours.
+          Your literary world is waiting.<br>
+          Sign in to continue writing.
         </p>
 
-        <form id="admin-login-form" class="pm-login-form">
-          <label for="email">Email address</label>
+        <form class="pm-login-form" id="admin-login-form">
+          <label for="admin-email">Email address</label>
           <input
-            id="email"
+            id="admin-email"
             type="email"
             placeholder="Your administrator email"
             autocomplete="username"
             required
           >
 
-          <label for="password">Password</label>
+          <label for="admin-password">Password</label>
           <input
-            id="password"
+            id="admin-password"
             type="password"
-            placeholder="Enter your password"
+            placeholder="Your password"
             autocomplete="current-password"
             required
           >
 
           <button
+            class="pm-login-button"
             type="submit"
             id="login-button"
-            class="pm-login-submit"
           >
             Sign in to dashboard
           </button>
 
           <p
-            id="login-message"
             class="pm-login-message"
+            id="login-message"
             role="status"
             aria-live="polite"
           ></p>
@@ -296,7 +259,7 @@ export function renderAdminLogin(app, supabase) {
         </a>
 
         <div class="pm-login-footer">
-          REWRITE THE UNWANTED.
+          PAIN MANUNULAT · REWRITE THE UNWANTED.
         </div>
       </section>
     </main>
@@ -313,8 +276,8 @@ export function renderAdminLogin(app, supabase) {
     button.textContent = 'Signing in...';
     message.textContent = '';
 
-    const email = app.querySelector('#email').value.trim();
-    const password = app.querySelector('#password').value;
+    const email = app.querySelector('#admin-email').value.trim();
+    const password = app.querySelector('#admin-password').value;
 
     try {
       const { error } = await supabase.auth.signInWithPassword({
@@ -340,7 +303,7 @@ export function renderAdminLogin(app, supabase) {
 
     } catch (error) {
       message.textContent =
-        error.message || 'Unable to sign in. Please try again.';
+        error.message || 'Something went wrong. Please try again.';
 
       button.disabled = false;
       button.textContent = 'Sign in to dashboard';
