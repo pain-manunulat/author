@@ -50,7 +50,78 @@ export async function renderStory(app, supabase) {
         <section class="reader-reviews-section">
           <p class="eyebrow">FROM OUR READERS</p>
           <h2>Reader Reviews</h2>
+          <div id="story-rating"></div>
           <div id="review-list">Loading reviews...</div>
+        </section>
+
+        <section class="reader-reviews-section" id="write-review">
+          <p class="eyebrow">SHARE YOUR THOUGHTS</p>
+          <h2>Write a Review</h2>
+          <p>Your review will appear publicly after submission.
+          Your email address will remain private.</p>
+
+          <form id="reader-review-form">
+            <label for="review-name">Display Name</label>
+            <input
+              id="review-name"
+              name="display_name"
+              type="text"
+              maxlength="60"
+              required
+              placeholder="Enter your display name"
+            >
+
+            <label for="review-email">Email Address</label>
+            <input
+              id="review-email"
+              name="email"
+              type="email"
+              maxlength="254"
+              required
+              placeholder="Enter your email address"
+            >
+
+            <label for="review-rating">Your Rating</label>
+            <select id="review-rating" name="rating" required>
+              <option value="">Choose a rating</option>
+              <option value="5">★★★★★ - Excellent</option>
+              <option value="4">★★★★☆ - Very Good</option>
+              <option value="3">★★★☆☆ - Good</option>
+              <option value="2">★★☆☆☆ - Fair</option>
+              <option value="1">★☆☆☆☆ - Poor</option>
+            </select>
+
+            <label for="review-comment">Your Review</label>
+            <textarea
+              id="review-comment"
+              name="comment"
+              rows="5"
+              maxlength="2000"
+              required
+              placeholder="Share what you think about this story..."
+            ></textarea>
+
+            <!-- Honeypot field for basic spam protection -->
+            <div
+              aria-hidden="true"
+              style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;"
+            >
+              <label for="review-website">Website</label>
+              <input
+                id="review-website"
+                name="website"
+                type="text"
+                tabindex="-1"
+                autocomplete="off"
+              >
+            </div>
+
+            <button type="submit" id="review-submit-button">
+              Submit Review
+            </button>
+
+            <p id="review-form-message" role="status"></p>
+          </form>
         </section>
       </main>
 
@@ -65,6 +136,7 @@ export async function renderStory(app, supabase) {
   const information = document.getElementById('story-information');
   const chapterList = document.getElementById('chapter-list');
   const reviewList = document.getElementById('review-list');
+  const ratingElement = document.getElementById('story-rating');
 
   const { data: story, error } = await supabase
     .from('works')
@@ -117,8 +189,6 @@ export async function renderStory(app, supabase) {
           <span>${escapeHTML(story.category)}</span>
         </div>
 
-        <div id="story-rating">Loading rating...</div>
-
         <h2>About This Story</h2>
         <p class="story-full-synopsis">
           ${escapeHTML(story.synopsis || 'No synopsis available yet.')}
@@ -155,59 +225,139 @@ export async function renderStory(app, supabase) {
     `).join('');
   }
 
-  const { data: reviews, error: reviewError } = await supabase
-    .from('reader_feedback')
-    .select('display_name, rating, comment, created_at')
-    .eq('work_id', story.id)
-    .eq('status', 'approved')
-    .order('created_at', { ascending: false });
+  async function loadReviews() {
+    const { data: reviews, error: reviewError } = await supabase
+      .from('reader_feedback')
+      .select('display_name, email_masked, rating, comment, created_at')
+      .eq('work_id', story.id)
+      .eq('status', 'approved')
+      .order('created_at', { ascending: false });
 
-  const ratingElement = document.getElementById('story-rating');
+    if (reviewError) {
+      ratingElement.textContent = 'Ratings unavailable.';
+      reviewList.textContent = 'Could not load reader reviews.';
+      return;
+    }
 
-  if (reviewError) {
-    ratingElement.textContent = 'Ratings unavailable.';
-    reviewList.textContent = 'Could not load reader reviews.';
-    return;
+    if (!reviews?.length) {
+      ratingElement.textContent = 'No ratings yet';
+      reviewList.innerHTML = `
+        <p>No reviews yet. Be the first to share your thoughts!</p>
+      `;
+      return;
+    }
+
+    const validRatings = reviews
+      .map(review => Number(review.rating))
+      .filter(rating =>
+        Number.isInteger(rating) && rating >= 1 && rating <= 5
+      );
+
+    if (validRatings.length) {
+      const average = validRatings.reduce(
+        (total, rating) => total + rating, 0
+      ) / validRatings.length;
+
+      ratingElement.innerHTML = `
+        <strong>★ ${average.toFixed(1)} / 5</strong>
+        <span>(${validRatings.length} ${
+          validRatings.length === 1 ? 'rating' : 'ratings'
+        })</span>
+      `;
+    } else {
+      ratingElement.textContent = 'No ratings yet';
+    }
+
+    reviewList.innerHTML = reviews.map(review => {
+      const rating = Math.min(5, Math.max(0, Number(review.rating) || 0));
+
+      return `
+        <article class="review-card">
+          <p class="review-stars">
+            ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}
+          </p>
+          <h3>${escapeHTML(review.display_name)}</h3>
+          ${
+            review.email_masked
+              ? `<p class="review-email">${escapeHTML(review.email_masked)}</p>`
+              : ''
+          }
+          <p>${escapeHTML(review.comment || 'No written comment.')}</p>
+        </article>
+      `;
+    }).join('');
   }
 
-  if (!reviews?.length) {
-    ratingElement.textContent = 'No ratings yet';
-    reviewList.innerHTML = `
-      <p>No approved reviews yet. Check back soon!</p>
-    `;
-    return;
-  }
+  await loadReviews();
 
-  const validRatings = reviews
-    .map(review => Number(review.rating))
-    .filter(rating => Number.isInteger(rating) && rating >= 1 && rating <= 5);
+  const reviewForm = document.getElementById('reader-review-form');
+  const submitButton = document.getElementById('review-submit-button');
+  const formMessage = document.getElementById('review-form-message');
 
-  if (validRatings.length) {
-    const average = validRatings.reduce(
-      (total, rating) => total + rating, 0
-    ) / validRatings.length;
+  reviewForm.addEventListener('submit', async event => {
+    event.preventDefault();
 
-    ratingElement.innerHTML = `
-      <strong>★ ${average.toFixed(1)} / 5</strong>
-      <span>(${validRatings.length} ${
-        validRatings.length === 1 ? 'rating' : 'ratings'
-      })</span>
-    `;
-  } else {
-    ratingElement.textContent = 'No ratings yet';
-  }
+    if (!reviewForm.reportValidity()) return;
 
-  reviewList.innerHTML = reviews.map(review => {
-    const rating = Math.min(5, Math.max(0, Number(review.rating) || 0));
+    const formData = new FormData(reviewForm);
 
-    return `
-      <article class="review-card">
-        <p class="review-stars">
-          ${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}
-        </p>
-        <h3>${escapeHTML(review.display_name)}</h3>
-        <p>${escapeHTML(review.comment || 'No written comment.')}</p>
-      </article>
-    `;
-  }).join('');
+    const review = {
+      work_id: story.id,
+      display_name: String(formData.get('display_name')).trim(),
+      email: String(formData.get('email')).trim(),
+      rating: Number(formData.get('rating')),
+      comment: String(formData.get('comment')).trim(),
+      website: String(formData.get('website') || '')
+    };
+
+    if (
+      !review.display_name ||
+      !review.email ||
+      !review.comment ||
+      !Number.isInteger(review.rating) ||
+      review.rating < 1 ||
+      review.rating > 5
+    ) {
+      formMessage.textContent = 'Please complete all fields correctly.';
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = 'Submitting...';
+    formMessage.textContent = '';
+
+    try {
+      const { data, error: functionError } =
+        await supabase.functions.invoke('submit-reader-review', {
+          body: review
+        });
+
+      if (functionError) {
+        throw functionError;
+      }
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      if (!data?.success) {
+        throw new Error('Your review could not be submitted. Please try again.');
+      }
+
+      formMessage.textContent =
+        'Your review has been published successfully!';
+
+      reviewForm.reset();
+
+      await loadReviews();
+    } catch (error) {
+      console.error('Review submission error:', error);
+
+      formMessage.textContent =
+        error.message || 'Something went wrong. Please try again.';
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Submit Review';
+    }
+  });
       }
