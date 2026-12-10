@@ -56,18 +56,30 @@ export async function renderWorkEditor(app, supabase) {
 
         <form id="work-form" class="admin-panel">
           <label for="title">Story title</label>
-          <input id="title" name="title" required maxlength="180"
+          <input
+            id="title"
+            name="title"
+            required
+            maxlength="180"
             value="${escapeHTML(existingWork?.title || '')}"
-            placeholder="Enter your story title">
+            placeholder="Enter your story title"
+          >
 
-          <label for="description">Description</label>
-          <textarea id="description" name="description" rows="5"
-            placeholder="Write a short introduction...">${escapeHTML(existingWork?.description || '')}</textarea>
+          <label for="synopsis">Synopsis / Description</label>
+          <textarea
+            id="synopsis"
+            name="synopsis"
+            rows="5"
+            placeholder="Write a short introduction..."
+          >${escapeHTML(existingWork?.synopsis || '')}</textarea>
 
           <label for="category">Category</label>
-          <input id="category" name="category"
+          <input
+            id="category"
+            name="category"
             value="${escapeHTML(existingWork?.category || '')}"
-            placeholder="Poetry, Fiction, Romance...">
+            placeholder="Poetry, Fiction, Romance..."
+          >
 
           <label for="language">Language</label>
           <select id="language" name="language">
@@ -80,11 +92,17 @@ export async function renderWorkEditor(app, supabase) {
           <select id="status" name="status">
             <option value="draft" ${existingWork?.status === 'draft' ? 'selected' : ''}>Draft</option>
             <option value="published" ${existingWork?.status === 'published' ? 'selected' : ''}>Published</option>
+            <option value="archived" ${existingWork?.status === 'archived' ? 'selected' : ''}>Archived</option>
           </select>
 
           <label for="cover">Cover image</label>
-          <input id="cover" name="cover" type="file" accept="image/png,image/jpeg,image/webp">
-          <small>PNG, JPG, or WebP image.</small>
+          <input
+            id="cover"
+            name="cover"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+          >
+          <small>PNG, JPG, or WebP. Maximum 5 MB.</small>
 
           <div id="cover-preview">
             ${
@@ -131,7 +149,11 @@ export async function renderWorkEditor(app, supabase) {
           throw new Error('Cover image must be 5 MB or smaller.');
         }
 
-        const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+        const allowedTypes = [
+          'image/png',
+          'image/jpeg',
+          'image/webp'
+        ];
 
         if (!allowedTypes.includes(coverFile.type)) {
           throw new Error('Please choose a PNG, JPG, or WebP image.');
@@ -161,18 +183,37 @@ export async function renderWorkEditor(app, supabase) {
         coverUrl = publicUrl.publicUrl;
       }
 
+      const title = formData.get('title').trim();
+
+      const generatedSlug = title
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'story';
+
       const values = {
-        title: formData.get('title').trim(),
-        description: formData.get('description').trim(),
-        category: formData.get('category').trim(),
+        title,
+        slug: existingWork?.slug ||
+          `${generatedSlug}-${crypto.randomUUID().slice(0, 8)}`,
+        synopsis: formData.get('synopsis').trim(),
+        category: formData.get('category').trim() || 'Other',
         language: formData.get('language'),
         status: formData.get('status'),
-        cover_url: coverUrl
+        cover_url: coverUrl,
+        published_at: formData.get('status') === 'published'
+          ? existingWork?.published_at || new Date().toISOString()
+          : null
       };
 
       const result = isEditing
-        ? await supabase.from('works').update(values).eq('id', workId)
-        : await supabase.from('works').insert(values);
+        ? await supabase
+            .from('works')
+            .update(values)
+            .eq('id', workId)
+        : await supabase
+            .from('works')
+            .insert(values);
 
       if (result.error) throw result.error;
 
@@ -186,12 +227,15 @@ export async function renderWorkEditor(app, supabase) {
       } else {
         existingWork = { ...existingWork, ...values };
       }
+
     } catch (error) {
       message.textContent = error.message || 'Something went wrong.';
       message.style.color = '#c34d69';
     } finally {
       saveButton.disabled = false;
-      saveButton.textContent = isEditing ? 'Save changes' : 'Create story';
+      saveButton.textContent = isEditing
+        ? 'Save changes'
+        : 'Create story';
     }
   });
 }
@@ -204,4 +248,4 @@ function escapeHTML(value) {
     '"': '&quot;',
     "'": '&#39;'
   })[char]);
-      }
+              }
