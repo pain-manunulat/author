@@ -14,6 +14,7 @@ import { renderLibrary } from './pages/library.js';
 import { renderStory } from './pages/story.js';
 import { renderReader } from './pages/reader.js';
 import { renderAbout } from './pages/about.js';
+import { renderContact } from './pages/contact.js';
 
 const app = document.querySelector('#app');
 const path = window.location.pathname.replace(/\/+$/, '') || '/';
@@ -88,6 +89,11 @@ async function startApp() {
 
   if (path === '/about') {
   await renderAbout(app, supabase);
+  return;
+  }
+
+  if (path === '/contact') {
+  await renderContact(app, supabase);
   return;
   }
 
