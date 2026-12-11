@@ -15,27 +15,25 @@ let bookmarked = false;
 let bookmarkCount = 0;
 
 function getReaderId() {
-  let readerId = localStorage.getItem('pain_manunulat_reader_id');
+  const key = 'pain_manunulat_reader_id';
 
-  if (!readerId) {
-    readerId = crypto.randomUUID();
-    localStorage.setItem('pain_manunulat_reader_id', readerId);
+  try {
+    let readerId = localStorage.getItem(key);
+
+    if (readerId) return readerId;
+
+    readerId = window.crypto?.randomUUID
+      ? window.crypto.randomUUID()
+      : `reader-${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+
+    localStorage.setItem(key, readerId);
+    return readerId;
+
+  } catch (error) {
+    console.error('Reader ID error:', error);
+    return `reader-${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
   }
-
-  return readerId;
 }
-
-const readerId = getReaderId();
-
-
-const escapeHTML = (value = '') =>
-  String(value).replace(/[&<>"']/g, char => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;'
-  })[char]);
 
 function renderMessage(title, message) {
   app.innerHTML = `
