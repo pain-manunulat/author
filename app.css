@@ -952,4 +952,8 @@ img {
     transition-duration: .01ms !important;
   }
   }
-  
+
+/* The shared sidebar replaces the old page navigation */
+.site-header {
+  display: none !important;
+}
