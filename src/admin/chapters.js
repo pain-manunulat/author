@@ -1,11 +1,13 @@
 
 export async function renderChapters(app, supabase) {
+  const BASE = '/author/admin';
+
   const { data: isAdmin, error: adminError } =
     await supabase.rpc('is_author_admin');
 
   if (adminError || !isAdmin) {
     await supabase.auth.signOut();
-    window.location.href = '/admin';
+    window.location.href = `${BASE}/`;
     return;
   }
 
@@ -47,19 +49,19 @@ export async function renderChapters(app, supabase) {
     app.innerHTML = `
       <div class="dashboard-layout">
         <aside class="dashboard-sidebar">
-          <a href="/" class="dashboard-brand">P. PAIN MANUNULAT</a>
+          <a href="/author/" class="dashboard-brand">P. PAIN MANUNULAT</a>
 
           <p class="sidebar-label">WORKSPACE</p>
 
-          <a class="sidebar-link" href="/admin/dashboard">◈ Overview</a>
-          <a class="sidebar-link" href="/admin/works">▤ My Works</a>
-          <a class="sidebar-link active" href="/admin/chapters">▧ Chapters</a>
-          <a class="sidebar-link" href="/admin/reviews">♡ Reviews</a>
-          <a class="sidebar-link" href="/admin/announcements">✧ Announcements</a>
+          <a class="sidebar-link" href="${BASE}/dashboard/">◈ Overview</a>
+          <a class="sidebar-link" href="${BASE}/works/">▤ My Works</a>
+          <a class="sidebar-link active" href="${BASE}/chapters/">▧ Chapters</a>
+          <a class="sidebar-link" href="${BASE}/reviews/">♡ Reviews</a>
+          <a class="sidebar-link" href="${BASE}/announcements/">✧ Announcements</a>
 
           <p class="sidebar-label">SETTINGS</p>
 
-          <a class="sidebar-link" href="/admin/profile">✿ Author Profile</a>
+          <a class="sidebar-link" href="${BASE}/profile/">✿ Author Profile</a>
 
           <button class="sidebar-logout" id="logout-button">
             ↪ Sign out
@@ -124,19 +126,19 @@ export async function renderChapters(app, supabase) {
       </div>
     `;
 
-    document.querySelector('#logout-button')
+    app.querySelector('#logout-button')
       .addEventListener('click', async () => {
         await supabase.auth.signOut();
-        window.location.href = '/admin';
+        window.location.href = `${BASE}/`;
       });
 
-    document.querySelector('#story-select')
+    app.querySelector('#story-select')
       .addEventListener('change', event => {
         selectedWork = event.target.value;
         render();
       });
 
-    document.querySelector('#add-chapter')
+    app.querySelector('#add-chapter')
       .addEventListener('click', () => {
         if (!selectedWork) {
           alert('Create a story first.');
@@ -144,17 +146,17 @@ export async function renderChapters(app, supabase) {
         }
 
         window.location.href =
-          `/admin/chapters/new?work=${encodeURIComponent(selectedWork)}`;
+          `${BASE}/chapters/new/?work=${encodeURIComponent(selectedWork)}`;
       });
 
-    document.querySelectorAll('[data-edit]').forEach(button => {
+    app.querySelectorAll('[data-edit]').forEach(button => {
       button.addEventListener('click', () => {
         window.location.href =
-          `/admin/chapters/edit?id=${encodeURIComponent(button.dataset.edit)}`;
+          `${BASE}/chapters/edit/?id=${encodeURIComponent(button.dataset.edit)}`;
       });
     });
 
-    document.querySelectorAll('[data-delete]').forEach(button => {
+    app.querySelectorAll('[data-delete]').forEach(button => {
       button.addEventListener('click', async () => {
         const confirmed = confirm(
           'Delete this chapter permanently?\n\n' +
@@ -190,4 +192,4 @@ export async function renderChapters(app, supabase) {
   }
 
   await loadData();
-                }
+}
