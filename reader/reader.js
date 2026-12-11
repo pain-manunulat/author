@@ -194,6 +194,20 @@ function renderReader() {
         </button>
       </nav>
 
+            <!-- READER REVIEWS -->
+      <section class="reader-reviews-section" id="reader-reviews">
+        <div class="reader-reviews-heading">
+          <span class="reader-eyebrow">♡ WORDS FROM READERS ♡</span>
+          <h2>Reader Reviews</h2>
+          <p>Little thoughts shared by those who read this story.</p>
+        </div>
+
+        <div id="story-review-rating"></div>
+        <div id="story-review-list">
+          <p>Loading reviews...</p>
+        </div>
+      </section>
+
       <footer class="reader-footer">
         Made with ♡ for every story that deserves to bloom.
       </footer>
