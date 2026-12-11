@@ -35,6 +35,16 @@ function getReaderId() {
   }
 }
 
+function escapeHTML(value = '') {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  })[char]);
+}
+
 function renderMessage(title, message) {
   app.innerHTML = `
     <main class="reader-message">
