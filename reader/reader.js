@@ -283,8 +283,9 @@ function renderReader() {
         <a href="/author/library/" class="reader-back">← Library</a>
         <span class="reader-brand">PAIN MANUNULAT</span>
         <button class="reader-bookmark" id="bookmarkButton" type="button">
-          ${bookmarked ? '♥ Saved' : '♡ Bookmark'}
-        </button>
+  ${bookmarked ? '♥ Saved' : '♡ Bookmark'}
+  · ${bookmarkCount} ${bookmarkCount === 1 ? 'save' : 'saves'}
+</button>
       </header>
 
       <section class="reader-story-heading">
@@ -450,14 +451,38 @@ function changeChapter(direction) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function toggleBookmark() {
-  bookmarked = !bookmarked;
 
+async function toggleBookmark() {
   const button = document.getElementById('bookmarkButton');
 
-  if (button) {
-    button.textContent = bookmarked ? '♥ Saved' : '♡ Bookmark';
+  if (!button || !story) return;
+
+  button.disabled = true;
+  button.textContent = 'Saving...';
+
+  try {
+    const { data, error } = await supabase.rpc('set_story_bookmark', {
+      p_work_id: story.id,
+      p_reader_id: readerId,
+      p_saved: !bookmarked
+    });
+
+    if (error) throw error;
+
+    bookmarked = !bookmarked;
+    bookmarkCount = Number(data || 0);
+
+    button.textContent =
+      `${bookmarked ? '♥ Saved' : '♡ Bookmark'} · ` +
+      `${bookmarkCount} ${bookmarkCount === 1 ? 'save' : 'saves'}`;
+
+  } catch (error) {
+    console.error('Bookmark update error:', error);
+    button.textContent = 'Could not save. Try again.';
+  } finally {
+    button.disabled = false;
   }
 }
+
 
 loadReader();
