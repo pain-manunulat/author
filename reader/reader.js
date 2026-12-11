@@ -1,0 +1,253 @@
+import { supabase } from '../src/config/supabase.js';
+
+const app = document.getElementById('app');
+
+const params = new URLSearchParams(window.location.search);
+const storySlug = params.get('story');
+const chapterParam = params.get('chapter');
+
+let story = null;
+let chapters = [];
+let currentChapterIndex = 0;
+let fontSize = 18;
+let bookmarked = false;
+
+const escapeHTML = (value = '') =>
+  String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  })[char]);
+
+function renderMessage(title, message) {
+  app.innerHTML = `
+    <main class="reader-message">
+      <div class="reader-flower">🌷</div>
+      <h1>${escapeHTML(title)}</h1>
+      <p>${escapeHTML(message)}</p>
+      <a href="/author/library/">♡ Back to Library</a>
+    </main>
+  `;
+}
+
+async function loadReader() {
+  if (!storySlug) {
+    renderMessage(
+      'Choose a story',
+      'Open a story from the Library to begin reading.'
+    );
+    return;
+  }
+
+  app.innerHTML = `
+    <main class="reader-loading">
+      <div>🌷</div>
+      <p>Preparing your reading room...</p>
+    </main>
+  `;
+
+  try {
+    const { data: storyData, error: storyError } = await supabase
+      .from('works')
+      .select('*')
+      .eq('slug', storySlug)
+      .eq('status', 'published')
+      .single();
+
+    if (storyError) throw storyError;
+
+    story = storyData;
+
+    const { data: chapterData, error: chapterError } = await supabase
+      .from('chapters')
+      .select('*')
+      .eq('work_id', story.id)
+      .eq('status', 'published')
+      .order('chapter_number', { ascending: true });
+
+    if (chapterError) throw chapterError;
+
+    chapters = chapterData || [];
+
+    if (!chapters.length) {
+      renderMessage(
+        story.title || 'Reading Room',
+        'This story does not have any published chapters yet.'
+      );
+      return;
+    }
+
+    const requestedIndex = chapters.findIndex(chapter =>
+      String(chapter.chapter_number) === chapterParam ||
+      String(chapter.id) === chapterParam
+    );
+
+    currentChapterIndex = requestedIndex >= 0 ? requestedIndex : 0;
+
+    renderReader();
+  } catch (error) {
+    console.error('Reader loading error:', error);
+
+    renderMessage(
+      'Unable to open this story',
+      'Please try again later or return to the Library.'
+    );
+  }
+}
+
+function renderReader() {
+  const chapter = chapters[currentChapterIndex];
+
+  const progress = Math.round(
+    ((currentChapterIndex + 1) / chapters.length) * 100
+  );
+
+  const content =
+    chapter.content ||
+    chapter.body ||
+    chapter.chapter_content ||
+    '';
+
+  const paragraphs = String(content)
+    .split(/\n\s*\n/)
+    .map(paragraph => paragraph.trim())
+    .filter(Boolean)
+    .map(paragraph => `<p>${escapeHTML(paragraph).replace(/\n/g, '<br>')}</p>`)
+    .join('');
+
+  const cover = story.cover_image || story.cover_url || '';
+
+  app.innerHTML = `
+    <main class="reading-room">
+      <header class="reader-topbar">
+        <a href="/author/library/" class="reader-back">← Library</a>
+        <span class="reader-brand">PAIN MANUNULAT</span>
+        <button class="reader-bookmark" id="bookmarkButton" type="button">
+          ${bookmarked ? '♥ Saved' : '♡ Bookmark'}
+        </button>
+      </header>
+
+      <section class="reader-story-heading">
+        ${cover ? `
+          <img
+            class="reader-cover"
+            src="${escapeHTML(cover)}"
+            alt="${escapeHTML(story.title)} cover"
+          >
+        ` : ''}
+
+        <div>
+          <span class="reader-eyebrow">YOUR READING ROOM</span>
+          <h1>${escapeHTML(story.title)}</h1>
+          <p>${escapeHTML(story.synopsis || story.description || '')}</p>
+        </div>
+      </section>
+
+      <section class="reader-progress">
+        <div class="reader-progress-label">
+          <span>✿ Reading progress</span>
+          <span>${progress}%</span>
+        </div>
+        <div class="reader-progress-track">
+          <div class="reader-progress-fill" style="width:${progress}%"></div>
+        </div>
+        <div class="reader-progress-flower">✿</div>
+      </section>
+
+      <section class="reader-chapter">
+        <div class="reader-chapter-label">
+          CHAPTER ${currentChapterIndex + 1} OF ${chapters.length}
+        </div>
+
+        <h2>${escapeHTML(chapter.title || `Chapter ${currentChapterIndex + 1}`)}</h2>
+
+        <div class="reader-controls">
+          <span>Reading size</span>
+          <button id="decreaseFont" type="button" aria-label="Decrease font size">A−</button>
+          <button id="increaseFont" type="button" aria-label="Increase font size">A+</button>
+        </div>
+
+        <article class="reader-content" style="font-size:${fontSize}px">
+          ${paragraphs || '<p>This chapter has no content yet.</p>'}
+        </article>
+      </section>
+
+      <nav class="reader-chapter-navigation">
+        <button
+          id="previousChapter"
+          type="button"
+          ${currentChapterIndex === 0 ? 'disabled' : ''}
+        >
+          ← Previous
+        </button>
+
+        <span>${currentChapterIndex + 1} / ${chapters.length}</span>
+
+        <button
+          id="nextChapter"
+          type="button"
+          ${currentChapterIndex === chapters.length - 1 ? 'disabled' : ''}
+        >
+          Next →
+        </button>
+      </nav>
+
+      <footer class="reader-footer">
+        Made with ♡ for every story that deserves to bloom.
+      </footer>
+    </main>
+  `;
+
+  document.getElementById('bookmarkButton')
+    .addEventListener('click', toggleBookmark);
+
+  document.getElementById('decreaseFont')
+    .addEventListener('click', () => {
+      fontSize = Math.max(14, fontSize - 2);
+      renderReader();
+    });
+
+  document.getElementById('increaseFont')
+    .addEventListener('click', () => {
+      fontSize = Math.min(28, fontSize + 2);
+      renderReader();
+    });
+
+  document.getElementById('previousChapter')
+    .addEventListener('click', () => changeChapter(-1));
+
+  document.getElementById('nextChapter')
+    .addEventListener('click', () => changeChapter(1));
+}
+
+function changeChapter(direction) {
+  const nextIndex = currentChapterIndex + direction;
+
+  if (nextIndex < 0 || nextIndex >= chapters.length) return;
+
+  currentChapterIndex = nextIndex;
+
+  const chapter = chapters[currentChapterIndex];
+
+  const url = new URL(window.location.href);
+  url.searchParams.set('chapter', chapter.chapter_number);
+
+  window.history.replaceState({}, '', url);
+
+  renderReader();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleBookmark() {
+  bookmarked = !bookmarked;
+
+  const button = document.getElementById('bookmarkButton');
+
+  if (button) {
+    button.textContent = bookmarked ? '♥ Saved' : '♡ Bookmark';
+  }
+}
+
+loadReader();
