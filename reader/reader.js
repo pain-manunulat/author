@@ -416,11 +416,16 @@ function renderReader() {
     </main>
   `;
 
+  
   document.getElementById('bookmarkButton')
-    .addEventListener('click', toggleBookmark) document.getElementById('decreaseFont')
+    .addEventListener('click', toggleBookmark);
+
+  document.getElementById('decreaseFont')
     .addEventListener('click', () => {
       fontSize = Math.max(14, fontSize - 2);
       renderReader();
+    });
+
     });
 
   document.getElementById('increaseFont')
