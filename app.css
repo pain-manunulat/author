@@ -957,3 +957,34 @@ img {
 .site-header {
   display: none !important;
 }
+
+.author-social-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.author-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  color: #c85f8d;
+  background: #fff0f6;
+  border: 1px solid #f3c5d8;
+  border-radius: 50%;
+  transition: 0.2s ease;
+}
+
+.author-social-link svg {
+  width: 22px;
+  height: 22px;
+}
+
+.author-social-link:hover {
+  color: white;
+  background: #c85f8d;
+  transform: translateY(-3px);
+}
