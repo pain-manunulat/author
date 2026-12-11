@@ -8,6 +8,7 @@ const chapterParam = params.get('chapter');
 
 let story = null;
 let chapters = [];
+let reviews = [];
 let currentChapterIndex = 0;
 let fontSize = 18;
 let bookmarked = false;
@@ -59,6 +60,20 @@ async function loadReader() {
     if (storyError) throw storyError;
 
     story = storyData;
+
+        const { data: reviewData, error: reviewError } = await supabase
+      .from('reader_feedback')
+      .select('display_name, rating, comment, created_at')
+      .eq('work_id', story.id)
+      .eq('status', 'approved')
+      .order('created_at', { ascending: false });
+
+    if (reviewError) {
+      console.error('Could not load approved reviews:', reviewError);
+      reviews = [];
+    } else {
+      reviews = reviewData || [];
+    }
 
     const { data: chapterData, error: chapterError } = await supabase
       .from('chapters')
