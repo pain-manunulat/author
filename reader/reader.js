@@ -1,4 +1,4 @@
-import { supabase } from '../src/config/supabase.js';
+ifupabase } from '../src/config/supabase.js';
 
 const app = document.getElementById('app');
 
@@ -426,7 +426,7 @@ function renderReader() {
       renderReader();
     });
 
-    });
+    
 
   document.getElementById('increaseFont')
     .addEventListener('click', () => {
