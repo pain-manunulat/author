@@ -1,12 +1,8 @@
 
 const sidebarStyles = `
-  :root {
-    --sidebar-width: 250px;
-  }
+  :root { --sidebar-width: 250px; }
 
-  body {
-    padding-left: var(--sidebar-width);
-  }
+  body { padding-left: var(--sidebar-width); }
 
   .pink-sidebar {
     position: fixed;
@@ -19,7 +15,7 @@ const sidebarStyles = `
     flex-direction: column;
     background: linear-gradient(180deg, #fff0f6, #ffe1ed);
     border-right: 1px solid #f8c9dc;
-    box-shadow: 5px 0 25px rgba(190, 105, 145, .08);
+    box-shadow: 5px 0 25px rgba(190,105,145,.08);
     overflow-y: auto;
     transition: transform .3s ease;
   }
@@ -87,7 +83,7 @@ const sidebarStyles = `
   .sidebar-link.active {
     background: #f28cb5;
     color: white;
-    box-shadow: 0 5px 14px rgba(220, 110, 155, .2);
+    box-shadow: 0 5px 14px rgba(220,110,155,.2);
   }
 
   .sidebar-icon {
@@ -133,17 +129,13 @@ const sidebarStyles = `
     color: #a94f76;
     font-size: 21px;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(190, 105, 145, .12);
+    box-shadow: 0 4px 14px rgba(190,105,145,.12);
   }
 
-  .sidebar-overlay {
-    display: none;
-  }
+  .sidebar-overlay { display: none; }
 
   @media (max-width: 850px) {
-    body {
-      padding-left: 0;
-    }
+    body { padding-left: 0; }
 
     .pink-sidebar {
       transform: translateX(-105%);
@@ -154,22 +146,20 @@ const sidebarStyles = `
       transform: translateX(0);
     }
 
-    .sidebar-toggle {
-      display: block;
-    }
+    .sidebar-toggle { display: block; }
 
     .sidebar-overlay.visible {
       display: block;
       position: fixed;
       inset: 0;
       z-index: 990;
-      background: rgba(90, 45, 65, .25);
+      background: rgba(90,45,65,.25);
       backdrop-filter: blur(2px);
     }
   }
 `;
 
-export function mountSidebar(activePage = 'home') {
+function mountSidebar(activePage = 'home') {
   if (document.querySelector('.pink-sidebar')) return;
 
   const style = document.createElement('style');
@@ -185,18 +175,9 @@ export function mountSidebar(activePage = 'home') {
     { id: 'announcements', icon: '✉', label: 'Announcements', url: '/author/#announcements' }
   ];
 
-  const links = items.map(item => `
-    <a
-      class="sidebar-link ${activePage === item.id ? 'active' : ''}"
-      href="${item.url}"
-    >
-      <span class="sidebar-icon">${item.icon}</span>
-      <span>${item.label}</span>
-    </a>
-  `).join('');
-
   const sidebar = document.createElement('aside');
   sidebar.className = 'pink-sidebar';
+
   sidebar.innerHTML = `
     <div class="sidebar-brand">
       <div class="sidebar-brand-icon">୨୧</div>
@@ -205,8 +186,17 @@ export function mountSidebar(activePage = 'home') {
     </div>
 
     <div class="sidebar-label">Your Reading Room</div>
+
     <nav class="sidebar-links">
-      ${links}
+      ${items.map(item => `
+        <a
+          class="sidebar-link ${activePage === item.id ? 'active' : ''}"
+          href="${item.url}"
+        >
+          <span class="sidebar-icon">${item.icon}</span>
+          <span>${item.label}</span>
+        </a>
+      `).join('')}
     </nav>
 
     <div class="sidebar-bottom">
@@ -240,6 +230,7 @@ export function mountSidebar(activePage = 'home') {
 
   toggle.addEventListener('click', () => {
     const isOpen = sidebar.classList.toggle('open');
+
     overlay.classList.toggle('visible', isOpen);
     toggle.setAttribute('aria-expanded', String(isOpen));
     toggle.textContent = isOpen ? '×' : '☰';
@@ -250,4 +241,17 @@ export function mountSidebar(activePage = 'home') {
   sidebar.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', closeSidebar);
   });
-    }
+}
+
+/* Automatically identify the current page. */
+
+const path = window.location.pathname;
+
+let activePage = 'home';
+
+if (path.includes('/library')) activePage = 'library';
+else if (path.includes('/reader')) activePage = 'reader';
+else if (path.includes('/bookmarks')) activePage = 'bookmarks';
+
+mountSidebar(activePage);
+         
