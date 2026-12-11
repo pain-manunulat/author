@@ -1,0 +1,347 @@
+/* =================================
+   PAIN MANUNULAT — READING ROOM
+================================= */
+
+:root {
+  --reader-pink: #f28cb5;
+  --reader-deep: #a94f76;
+  --reader-text: #805568;
+  --reader-muted: #b9879e;
+  --reader-bg: #fff5f9;
+  --reader-card: #fffafd;
+  --reader-border: #f7d6e4;
+}
+
+/* Main layout */
+
+.reading-room {
+  width: min(900px, 100%);
+  margin: 0 auto;
+  padding: 30px 35px 50px;
+  color: var(--reader-text);
+  font-family: 'DM Sans', sans-serif;
+}
+
+.reader-loading,
+.reader-message {
+  min-height: 75vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 30px;
+  color: var(--reader-text);
+}
+
+.reader-loading > div,
+.reader-flower {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.reader-message h1 {
+  color: var(--reader-deep);
+  font-family: 'Playfair Display', serif;
+}
+
+.reader-message a {
+  margin-top: 18px;
+  color: var(--reader-deep);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+/* Top bar */
+
+.reader-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--reader-border);
+}
+
+.reader-back,
+.reader-bookmark {
+  color: var(--reader-deep);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.reader-brand {
+  color: var(--reader-deep);
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-align: center;
+}
+
+.reader-bookmark {
+  border: 1px solid var(--reader-border);
+  background: white;
+  border-radius: 30px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+/* Story heading */
+
+.reader-story-heading {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  margin: 45px 0 35px;
+  padding: 25px;
+  background: linear-gradient(135deg, #fff0f6, #ffe5ef);
+  border: 1px solid var(--reader-border);
+  border-radius: 22px;
+}
+
+.reader-cover {
+  width: 115px;
+  height: 155px;
+  object-fit: cover;
+  border-radius: 13px;
+  box-shadow: 0 8px 20px rgba(169, 79, 118, .16);
+}
+
+.reader-eyebrow {
+  color: var(--reader-pink);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.reader-story-heading h1 {
+  margin: 9px 0;
+  color: var(--reader-deep);
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+}
+
+.reader-story-heading p {
+  margin: 0;
+  color: var(--reader-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* Reading progress */
+
+.reader-progress {
+  position: relative;
+  margin: 35px 0 55px;
+  padding-right: 28px;
+}
+
+.reader-progress-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: var(--reader-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.reader-progress-track {
+  height: 8px;
+  overflow: hidden;
+  background: #f9dce8;
+  border-radius: 20px;
+}
+
+.reader-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f6a8c7, #e979a7);
+  border-radius: 20px;
+  transition: width .4s ease;
+}
+
+.reader-progress-flower {
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  color: var(--reader-pink);
+  font-size: 23px;
+}
+
+/* Chapter heading */
+
+.reader-chapter {
+  max-width: 690px;
+  margin: 0 auto;
+}
+
+.reader-chapter-label {
+  color: var(--reader-pink);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.reader-chapter h2 {
+  margin: 15px 0 30px;
+  color: var(--reader-deep);
+  font-family: 'Playfair Display', serif;
+  font-size: 29px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Font controls */
+
+.reader-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--reader-border);
+  color: var(--reader-muted);
+  font-size: 12px;
+}
+
+.reader-controls span {
+  margin-right: auto;
+}
+
+.reader-controls button {
+  width: 36px;
+  height: 34px;
+  border: 1px solid var(--reader-border);
+  border-radius: 10px;
+  background: white;
+  color: var(--reader-deep);
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.reader-controls button:hover {
+  background: #ffe5ef;
+}
+
+/* Story content */
+
+.reader-content {
+  color: #674b59;
+  font-family: 'Playfair Display', serif;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+.reader-content p {
+  margin: 0 0 25px;
+  text-indent: 25px;
+}
+
+.reader-content p:first-child::first-letter {
+  color: var(--reader-pink);
+  font-size: 1.7em;
+  font-weight: 700;
+}
+
+/* Chapter navigation */
+
+.reader-chapter-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 55px;
+  padding-top: 25px;
+  border-top: 1px solid var(--reader-border);
+}
+
+.reader-chapter-navigation button {
+  border: none;
+  border-radius: 30px;
+  padding: 12px 20px;
+  background: var(--reader-pink);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .2s ease, opacity .2s ease;
+}
+
+.reader-chapter-navigation button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.reader-chapter-navigation button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.reader-chapter-navigation span {
+  color: var(--reader-muted);
+  font-size: 12px;
+}
+
+/* Footer */
+
+.reader-footer {
+  margin-top: 65px;
+  color: var(--reader-muted);
+  font-family: 'Playfair Display', serif;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Mobile */
+
+@media (max-width: 850px) {
+  .reading-room {
+    padding: 75px 20px 40px;
+  }
+}
+
+@media (max-width: 520px) {
+  .reading-room {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .reader-topbar {
+    flex-wrap: wrap;
+  }
+
+  .reader-brand {
+    order: -1;
+    width: 100%;
+  }
+
+  .reader-story-heading {
+    gap: 15px;
+    padding: 17px;
+  }
+
+  .reader-cover {
+    width: 85px;
+    height: 125px;
+  }
+
+  .reader-story-heading h1 {
+    font-size: 22px;
+  }
+
+  .reader-story-heading p {
+    font-size: 11px;
+  }
+
+  .reader-chapter h2 {
+    font-size: 25px;
+  }
+
+  .reader-chapter-navigation button {
+    padding: 11px 13px;
+    font-size: 11px;
+  }
+  }
