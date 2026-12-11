@@ -5,7 +5,7 @@ export async function renderDashboard(app, supabase) {
 
   if (adminError || !isAdmin) {
     await supabase.auth.signOut();
-    window.location.href = '/admin';
+    window.location.href = '/author/admin/';
     return;
   }
 
@@ -25,19 +25,19 @@ export async function renderDashboard(app, supabase) {
   app.innerHTML = `
     <div class="dashboard-layout">
       <aside class="dashboard-sidebar">
-        <a href="/" class="dashboard-brand">P. PAIN MANUNULAT</a>
+        <a href="/author/" class="dashboard-brand">P. PAIN MANUNULAT</a>
 
         <p class="sidebar-label">WORKSPACE</p>
 
-        <a class="sidebar-link active" href="/admin/dashboard">◈ Overview</a>
-        <a class="sidebar-link" href="/admin/works">▤ My Works</a>
-        <a class="sidebar-link" href="/admin/chapters">▧ Chapters</a>
-        <a class="sidebar-link" href="/admin/reviews">♡ Reviews</a>
-        <a class="sidebar-link" href="/admin/announcements">✧ Announcements</a>
+        <a class="sidebar-link active" href="/author/admin/dashboard/">◈ Overview</a>
+        <a class="sidebar-link" href="/author/admin/works/">▤ My Works</a>
+        <a class="sidebar-link" href="/author/admin/chapters/">▧ Chapters</a>
+        <a class="sidebar-link" href="/author/admin/reviews/">♡ Reviews</a>
+        <a class="sidebar-link" href="/author/admin/announcements/">✧ Announcements</a>
 
         <p class="sidebar-label">SETTINGS</p>
 
-        <a class="sidebar-link" href="/admin/profile">✿ Author Profile</a>
+        <a class="sidebar-link" href="/author/admin/profile/">✿ Author Profile</a>
 
         <button class="sidebar-logout" id="logout-button">
           ↪ Sign out
@@ -52,7 +52,7 @@ export async function renderDashboard(app, supabase) {
             <p>Welcome back! Here's what's happening.</p>
           </div>
 
-          <a href="/admin/works/new" class="primary-button">
+          <a href="/author/admin/works/new/" class="primary-button">
             + New story
           </a>
         </header>
@@ -92,11 +92,11 @@ export async function renderDashboard(app, supabase) {
           <h2>Quick actions</h2>
 
           <div class="quick-grid">
-            <a href="/admin/works/new">＋<span>Create a story</span></a>
-            <a href="/admin/chapters">▧<span>Manage chapters</span></a>
-            <a href="/admin/reviews">♡<span>Moderate reviews</span></a>
-            <a href="/admin/announcements">✧<span>Manage announcements</span></a>
-            <a href="/admin/profile">✿<span>Edit author profile</span></a>
+            <a href="/author/admin/works/new/">＋<span>Create a story</span></a>
+            <a href="/author/admin/chapters/">▧<span>Manage chapters</span></a>
+            <a href="/author/admin/reviews/">♡<span>Moderate reviews</span></a>
+            <a href="/author/admin/announcements/">✧<span>Manage announcements</span></a>
+            <a href="/author/admin/profile/">✿<span>Edit author profile</span></a>
           </div>
         </section>
       </main>
@@ -106,6 +106,6 @@ export async function renderDashboard(app, supabase) {
   document.querySelector('#logout-button')
     .addEventListener('click', async () => {
       await supabase.auth.signOut();
-      window.location.href = '/admin';
+      window.location.href = '/author/admin/';
     });
 }
