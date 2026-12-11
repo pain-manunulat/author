@@ -159,6 +159,62 @@ function renderReviews() {
       </article>
     `;
   }).join('');
+
+  
+function setupReviewForm() {
+  const form = document.getElementById('reader-review-form');
+  const message = document.getElementById('review-submit-message');
+
+  if (!form || !message) return;
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const displayName = document
+      .getElementById('reviewer-name').value.trim();
+
+    const rating = Number(
+      document.getElementById('reviewer-rating').value
+    );
+
+    const comment = document
+      .getElementById('reviewer-comment').value.trim();
+
+    if (!displayName || !comment || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+      message.textContent = 'Please complete all fields and choose a rating.';
+      return;
+    }
+
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = 'Submitting...';
+    message.textContent = '';
+
+    const { error } = await supabase
+      .from('reader_feedback')
+      .insert({
+        work_id: story.id,
+        user_id: null,
+        display_name: displayName,
+        rating,
+        comment,
+        status: 'pending'
+      });
+
+    submitButton.disabled = false;
+    submitButton.textContent = 'Submit Review ♡';
+
+    if (error) {
+      console.error('Review submission error:', error);
+      message.textContent = 'Sorry, your review could not be submitted. Please try again.';
+      return;
+    }
+
+    form.reset();
+    message.textContent = 'Thank you! Your review has been sent for approval. ♡';
+  });
+}
+  
 }
 
 
@@ -269,8 +325,43 @@ function renderReader() {
 
         <div id="story-review-rating"></div>
         <div id="story-review-list">
-          <p>Loading reviews...</p>
-        </div>
+  <p>Loading reviews...</p>
+</div>
+
+<form id="reader-review-form" class="reader-review-form">
+  <h3>♡ Share Your Thoughts</h3>
+
+  <label for="reviewer-name">Your display name</label>
+  <input
+    id="reviewer-name"
+    type="text"
+    maxlength="60"
+    placeholder="Enter your name"
+    required
+  >
+
+  <label for="reviewer-rating">Your rating</label>
+  <select id="reviewer-rating" required>
+    <option value="">Choose your rating</option>
+    <option value="5">★★★★★ — Excellent</option>
+    <option value="4">★★★★ — Very good</option>
+    <option value="3">★★★ — Good</option>
+    <option value="2">★★ — Fair</option>
+    <option value="1">★ — Needs improvement</option>
+  </select>
+
+  <label for="reviewer-comment">Your review</label>
+  <textarea
+    id="reviewer-comment"
+    maxlength="2000"
+    rows="5"
+    placeholder="What did you think about this story?"
+    required
+  ></textarea>
+
+  <button type="submit">Submit Review ♡</button>
+  <p id="review-submit-message" role="status"></p>
+</form>
       </section>
 
       <footer class="reader-footer">
