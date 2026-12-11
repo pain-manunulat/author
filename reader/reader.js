@@ -277,6 +277,29 @@ function setupReviewForm() {
 function renderReader() {
   const chapter = chapters[currentChapterIndex];
 
+  // Save the reader's latest chapter on this device
+  try {
+    const savedProgress = JSON.parse(
+      localStorage.getItem('pain_manunulat_reading_progress') || '{}'
+    );
+
+    savedProgress[story.id] = {
+      work_id: story.id,
+      title: story.title,
+      slug: story.slug,
+      chapter_number: chapter.chapter_number || currentChapterIndex + 1,
+      chapter_title: chapter.title || '',
+      updated_at: new Date().toISOString()
+    };
+
+    localStorage.setItem(
+      'pain_manunulat_reading_progress',
+      JSON.stringify(savedProgress)
+    );
+  } catch (error) {
+    console.error('Reading progress save error:', error);
+  }
+  
   const progress = Math.round(
     ((currentChapterIndex + 1) / chapters.length) * 100
   );
