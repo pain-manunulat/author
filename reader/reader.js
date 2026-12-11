@@ -386,6 +386,7 @@ function renderReader() {
     .addEventListener('click', () => changeChapter(1));
 
     renderReviews();
+    setupReviewForm();
 }
 
 function changeChapter(direction) {
