@@ -1,7 +1,6 @@
 
 export function renderAdminLogin(app, supabase) {
-  const redirectUrl = `${window.location.origin}/author/admin`;
-
+  const redirectUrl = 'https://pain-manunulat.github.io/author/admin/';
   app.innerHTML = `
     <style>
       @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
