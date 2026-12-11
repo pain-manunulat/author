@@ -10,7 +10,6 @@ let story = null;
 let chapters = [];
 let reviews = [];
 let currentChapterIndex = 0;
-
 let fontSize = 18;
 let bookmarked = false;
 let bookmarkCount = 0;
@@ -76,6 +75,7 @@ async function loadReader() {
     if (storyError) throw storyError;
 
     story = storyData;
+    await loadBookmarkState();
 
         const { data: reviewData, error: reviewError } = await supabase
       .from('reader_feedback')
@@ -128,6 +128,33 @@ async function loadReader() {
   }
 }
 
+
+async function loadBookmarkState() {
+  try {
+    const { data: count, error: countError } = await supabase
+      .rpc('get_story_bookmark_count', {
+        p_work_id: story.id
+      });
+
+    if (countError) throw countError;
+
+    bookmarkCount = Number(count || 0);
+
+    const { data: saved, error: savedError } = await supabase
+      .rpc('get_my_bookmarks', {
+        p_reader_id: readerId
+      });
+
+    if (savedError) throw savedError;
+
+    bookmarked = (saved || []).some(
+      item => item.work_id === story.id
+    );
+
+  } catch (error) {
+    console.error('Bookmark loading error:', error);
+  }
+}
 
 
 function renderReviews() {
