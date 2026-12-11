@@ -75,7 +75,7 @@ async function loadReader() {
     if (storyError) throw storyError;
 
     story = storyData;
-    await loadBookmarkState();
+    loadBookmarkState();
 
         const { data: reviewData, error: reviewError } = await supabase
       .from('reader_feedback')
@@ -128,32 +128,41 @@ async function loadReader() {
   }
 }
 
+
 async function loadBookmarkState() {
+  const button = document.getElementById('bookmarkButton');
+
   try {
-    const { data: saved, error: savedError } = await supabase
-      .rpc('get_my_bookmarks', {
+    const [savedResult, countResult] = await Promise.all([
+      supabase.rpc('get_my_bookmarks', {
         p_reader_id: readerId
-      });
+      }),
+      supabase.rpc('get_story_bookmark_count', {
+        p_work_id: story.id
+      })
+    ]);
 
-    if (savedError) throw savedError;
+    if (savedResult.error) throw savedResult.error;
+    if (countResult.error) throw countResult.error;
 
-    bookmarked = (saved || []).some(
+    bookmarked = (savedResult.data || []).some(
       item => item.work_id === story.id
     );
 
-    const { data: count, error: countError } = await supabase
-      .rpc('set_story_bookmark', {
-        p_work_id: story.id,
-        p_reader_id: readerId,
-        p_saved: bookmarked
-      });
-
-    if (countError) throw countError;
-
-    bookmarkCount = Number(count || 0);
+    bookmarkCount = Number(countResult.data || 0);
 
   } catch (error) {
     console.error('Bookmark loading error:', error);
+  } finally {
+    const currentButton = document.getElementById('bookmarkButton');
+
+    if (currentButton) {
+      currentButton.textContent =
+        `${bookmarked ? '♥ Saved' : '♡ Bookmark'} · ` +
+        `${bookmarkCount} ${bookmarkCount === 1 ? 'save' : 'saves'}`;
+
+      currentButton.disabled = false;
+    }
   }
 }
 
@@ -282,7 +291,7 @@ function renderReader() {
       <header class="reader-topbar">
         <a href="/author/library/" class="reader-back">← Library</a>
         <span class="reader-brand">PAIN MANUNULAT</span>
-        <button class="reader-bookmark" id="bookmarkButton" type="button">
+        <button class="reader-bookmark" id="bookmarkButton" type="button" disabled>
   ${bookmarked ? '♥ Saved' : '♡ Bookmark'}
   · ${bookmarkCount} ${bookmarkCount === 1 ? 'save' : 'saves'}
 </button>
