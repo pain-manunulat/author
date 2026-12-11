@@ -11,7 +11,9 @@ const app = document.getElementById('app');
 const state = {
   works: [],
   announcements: [],
+  authorProfile: null,
   loading: true
+
 };
 
 /* =========================================
