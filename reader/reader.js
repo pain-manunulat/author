@@ -112,6 +112,56 @@ async function loadReader() {
   }
 }
 
+
+function renderReviews() {
+  const list = document.getElementById('story-review-list');
+  const ratingBox = document.getElementById('story-review-rating');
+
+  if (!list || !ratingBox) return;
+
+  if (!reviews.length) {
+    ratingBox.innerHTML = '';
+    list.innerHTML = `
+      <p class="reader-no-reviews">
+        No approved reviews yet. Be the first to share your thoughts!
+      </p>
+    `;
+    return;
+  }
+
+  const average = reviews.reduce(
+    (sum, review) => sum + Math.max(1, Math.min(5, Number(review.rating) || 0)),
+    0
+  ) / reviews.length;
+
+  ratingBox.innerHTML = `
+    <div class="reader-review-summary">
+      <strong>${average.toFixed(1)} / 5</strong>
+      <span>${'★'.repeat(Math.round(average))}</span>
+      <small>${reviews.length} approved review${reviews.length === 1 ? '' : 's'}</small>
+    </div>
+  `;
+
+  list.innerHTML = reviews.map(review => {
+    const rating = Math.max(1, Math.min(5, Number(review.rating) || 0));
+    const date = review.created_at
+      ? new Date(review.created_at).toLocaleDateString()
+      : '';
+
+    return `
+      <article class="reader-review-card">
+        <div class="reader-review-card-top">
+          <strong>${escapeHTML(review.display_name || 'Reader')}</strong>
+          <span>${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}</span>
+        </div>
+        <p>${escapeHTML(review.comment || '')}</p>
+        <small>${escapeHTML(date)}</small>
+      </article>
+    `;
+  }).join('');
+}
+
+
 function renderReader() {
   const chapter = chapters[currentChapterIndex];
 
@@ -249,6 +299,8 @@ function renderReader() {
 
   document.getElementById('nextChapter')
     .addEventListener('click', () => changeChapter(1));
+
+    renderReviews();
 }
 
 function changeChapter(direction) {
