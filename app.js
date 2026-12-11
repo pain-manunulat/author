@@ -62,19 +62,25 @@ function formatDate(date) {
 
 async function loadContent() {
   try {
-    const [worksResult, announcementsResult] = await Promise.all([
-      supabase
-        .from('works')
-        .select('id, title, slug, synopsis, category, language, cover_url, featured, published_at')
-        .eq('status', 'published')
-        .order('published_at', { ascending: false }),
+    const [worksResult, announcementsResult, profileResult] = await Promise.all([
+  supabase
+    .from('works')
+    .select('id, title, slug, synopsis, category, language, cover_url, featured, published_at')
+    .eq('status', 'published')
+    .order('published_at', { ascending: false }),
 
-      supabase
-        .from('announcements')
-        .select('id, title, body, published_at')
-        .eq('status', 'published')
-        .order('published_at', { ascending: false })
-    ]);
+  supabase
+    .from('announcements')
+    .select('id, title, body, published_at')
+    .eq('status', 'published')
+    .order('published_at', { ascending: false }),
+
+  supabase
+    .from('author_profile')
+    .select('display_name, tagline, biography, homepage_intro, contact_email, profile_photo_url')
+    .eq('id', 1)
+    .maybeSingle()
+]);
 
     if (worksResult.error) {
       console.error('Could not load stories:', worksResult.error);
@@ -87,6 +93,12 @@ async function loadContent() {
     } else {
       state.announcements = announcementsResult.data || [];
     }
+
+     if (profileResult.error) {
+  console.error('Could not load author profile:', profileResult.error);
+} else {
+  state.authorProfile = profileResult.data || null;
+     }
 
   } catch (error) {
     console.error('Content loading error:', error);
@@ -186,6 +198,17 @@ function renderAnnouncements() {
 ========================================= */
 
 function renderHomepage() {
+     const profile = state.authorProfile || {};
+
+  const authorName = escapeHTML(profile.display_name || 'The Author');
+  const authorTagline = escapeHTML(profile.tagline || '');
+  const authorIntro = escapeHTML(
+    profile.homepage_intro ||
+    profile.biography ||
+    'Welcome to my little corner of stories and words.'
+  );
+  const authorPhoto = safeImage(profile.profile_photo_url);
+  const authorEmail = escapeHTML(profile.contact_email || '');
   const featured = state.works.filter(work => work.featured);
   const latest = state.works.slice(0, 4);
   const featuredWorks = featured.length
@@ -327,7 +350,7 @@ function renderHomepage() {
           </div>
         </section>
 
-        <!-- ABOUT -->
+                <!-- MEET THE AUTHOR -->
 
         <section class="section" id="about">
           <div class="container">
@@ -335,18 +358,47 @@ function renderHomepage() {
             <div class="featured-banner reveal">
               <span class="featured-decoration">🎀</span>
 
-              <span class="eyebrow">A little about us</span>
+              <span class="eyebrow">♡ MEET THE AUTHOR ♡</span>
+
+              ${
+                state.authorProfile?.profile_photo_url &&
+                safeImage(state.authorProfile.profile_photo_url)
+                  ? `
+                    <div style="margin: 25px auto;">
+                      <img
+                        src="${escapeHTML(safeImage(state.authorProfile.profile_photo_url))}"
+                        alt="${escapeHTML(state.authorProfile.display_name || 'Author')}"
+                        loading="lazy"
+                        style="width:160px;height:160px;object-fit:cover;border-radius:50%;border:5px solid white;"
+                      >
+                    </div>
+                  `
+                  : ''
+              }
 
               <h2>
-                Some feelings deserve<br>
-                a place in the pages.
+                ${escapeHTML(state.authorProfile?.display_name || 'PAIN MANUNULAT')}
               </h2>
 
+              ${
+                state.authorProfile?.tagline
+                  ? `<p><em>${escapeHTML(state.authorProfile.tagline)}</em></p>`
+                  : ''
+              }
+
               <p>
-                PAIN MANUNULAT is a home for written expression.
-                A place where stories, poetry, and emotions
-                find their way into words.
+                ${escapeHTML(
+                  state.authorProfile?.homepage_intro ||
+                  state.authorProfile?.biography ||
+                  'A home for written expression, stories, poetry, and emotions.'
+                )}
               </p>
+
+              ${
+                state.authorProfile?.contact_email
+                  ? `<p>Contact: ${escapeHTML(state.authorProfile.contact_email)}</p>`
+                  : ''
+              }
 
               <p class="script">
                 Rewrite the Unwanted.
