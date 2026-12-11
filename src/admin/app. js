@@ -1,0 +1,33 @@
+
+import { renderAdminLogin } from './login.js';
+import { renderDashboard } from './dashboard.js';
+import { renderWorks } from './works.js';
+import { renderWorkEditor } from './work-editor.js';
+import { renderChapters } from './chapters.js';
+import { renderChapterEditor } from './chapter-editor.js';
+import { renderProfile } from './profile.js';
+import { renderReviews } from './reviews.js';
+import { renderAnnouncements } from './announcements.js';
+
+export async function startAdminApp(app, supabase, path) {
+  const routes = {
+    '/admin': () => renderAdminLogin(app, supabase),
+    '/admin/dashboard': () => renderDashboard(app, supabase),
+    '/admin/works': () => renderWorks(app, supabase),
+    '/admin/works/new': () => renderWorkEditor(app, supabase),
+    '/admin/works/edit': () => renderWorkEditor(app, supabase),
+    '/admin/chapters': () => renderChapters(app, supabase),
+    '/admin/chapters/new': () => renderChapterEditor(app, supabase),
+    '/admin/chapters/edit': () => renderChapterEditor(app, supabase),
+    '/admin/profile': () => renderProfile(app, supabase),
+    '/admin/reviews': () => renderReviews(app, supabase),
+    '/admin/announcements': () => renderAnnouncements(app, supabase)
+  };
+
+  if (!routes[path]) {
+    app.innerHTML = '<h2>Admin page not found</h2><a href="/author/admin/">Back to login</a>';
+    return;
+  }
+
+  await routes[path]();
+}
