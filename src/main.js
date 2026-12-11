@@ -2,6 +2,25 @@
 import { supabase } from './config/supabase.js';
 import { startAdminApp } from './admin/app.js';
 
+// Correct old admin links across every admin page.
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href]');
+  if (!link) return;
+
+  const href = link.getAttribute('href');
+
+  if (href === '/') {
+    event.preventDefault();
+    window.location.href = '/author/';
+    return;
+  }
+
+  if (href === '/admin' || href.startsWith('/admin/')) {
+    event.preventDefault();
+    window.location.href = '/author' + href;
+  }
+});
+
 const app = document.querySelector('#app');
 
 const path = (
