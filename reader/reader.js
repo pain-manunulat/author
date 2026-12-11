@@ -113,6 +113,7 @@ async function loadReader() {
 }
 
 
+
 function renderReviews() {
   const list = document.getElementById('story-review-list');
   const ratingBox = document.getElementById('story-review-rating');
@@ -130,7 +131,7 @@ function renderReviews() {
   }
 
   const average = reviews.reduce(
-    (sum, review) => sum + Math.max(1, Math.min(5, Number(review.rating) || 0)),
+    (sum, review) => sum + Number(review.rating || 0),
     0
   ) / reviews.length;
 
@@ -159,8 +160,8 @@ function renderReviews() {
       </article>
     `;
   }).join('');
+}
 
-  
 function setupReviewForm() {
   const form = document.getElementById('reader-review-form');
   const message = document.getElementById('review-submit-message');
@@ -170,15 +171,9 @@ function setupReviewForm() {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
-    const displayName = document
-      .getElementById('reviewer-name').value.trim();
-
-    const rating = Number(
-      document.getElementById('reviewer-rating').value
-    );
-
-    const comment = document
-      .getElementById('reviewer-comment').value.trim();
+    const displayName = document.getElementById('reviewer-name').value.trim();
+    const rating = Number(document.getElementById('reviewer-rating').value);
+    const comment = document.getElementById('reviewer-comment').value.trim();
 
     if (!displayName || !comment || !Number.isInteger(rating) || rating < 1 || rating > 5) {
       message.textContent = 'Please complete all fields and choose a rating.';
@@ -190,31 +185,30 @@ function setupReviewForm() {
     submitButton.textContent = 'Submitting...';
     message.textContent = '';
 
-    const { error } = await supabase
-      .from('reader_feedback')
-      .insert({
-        work_id: story.id,
-        user_id: null,
-        display_name: displayName,
-        rating,
-        comment,
-        status: 'pending'
-      });
+    try {
+      const { error } = await supabase
+        .from('reader_feedback')
+        .insert({
+          work_id: story.id,
+          user_id: null,
+          display_name: displayName,
+          rating,
+          comment,
+          status: 'pending'
+        });
 
-    submitButton.disabled = false;
-    submitButton.textContent = 'Submit Review ♡';
+      if (error) throw error;
 
-    if (error) {
+      form.reset();
+      message.textContent = 'Thank you! Your review has been sent for approval. ♡';
+    } catch (error) {
       console.error('Review submission error:', error);
       message.textContent = 'Sorry, your review could not be submitted. Please try again.';
-      return;
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = 'Submit Review ♡';
     }
-
-    form.reset();
-    message.textContent = 'Thank you! Your review has been sent for approval. ♡';
   });
-}
-  
 }
 
 
