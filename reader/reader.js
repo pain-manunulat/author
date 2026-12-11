@@ -499,10 +499,9 @@ async function toggleBookmark() {
       `${bookmarkCount} ${bookmarkCount === 1 ? 'save' : 'saves'}`;
 
   } catch (error) {
-    console.error('Bookmark update error:', error);
-    button.textContent = 'Could not save. Try again.';
-  } finally {
-    button.disabled = false;
+  console.error('Bookmark update error:', error);
+  alert('Bookmark error: ' + (error.message || JSON.stringify(error)));
+  button.textContent = 'Could not save. Try again.';
   }
 }
 
