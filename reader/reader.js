@@ -1,4 +1,4 @@
-ifupabase } from '../src/config/supabase.js';
+import { supabase } from '../src/config/supabase.js';
 
 const app = document.getElementById('app');
 
