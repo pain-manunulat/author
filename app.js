@@ -400,6 +400,60 @@ function renderHomepage() {
                   : ''
               }
 
+              ${
+  [
+    {
+      name: 'Facebook',
+      url: state.authorProfile?.facebook_url,
+      svg: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.4-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.5v3h2.7v8h3.3z"/></svg>'
+    },
+    {
+      name: 'Instagram',
+      url: state.authorProfile?.instagram_url,
+      svg: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>'
+    },
+    {
+      name: 'TikTok',
+      url: state.authorProfile?.tiktok_url,
+      svg: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.6 8.2a7.1 7.1 0 0 1-4.2-1.4v7.1a5.8 5.8 0 1 1-5-5.7v3.1a2.8 2.8 0 1 0 2 2.7V2h3a4.2 4.2 0 0 0 4.2 4.2v2z"/></svg>'
+    },
+    {
+      name: 'Website',
+      url: state.authorProfile?.other_social_url,
+      svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
+    }
+  ]
+    .filter(item => item.url)
+    .map(item => `
+      <a class="author-social-link"
+         href="${escapeHTML(item.url)}"
+         target="_blank"
+         rel="noopener noreferrer"
+         aria-label="${item.name}"
+         title="${item.name}">
+        ${item.svg}
+      </a>
+    `)
+    .join('')
+    ? `<div class="author-social-links">
+        ${
+          [
+            { name: 'Facebook', url: state.authorProfile?.facebook_url, svg: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3h-3.1V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.3 0-1.3-.1-2.4-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.5v3h2.7v8h3.3z"/></svg>' },
+            { name: 'Instagram', url: state.authorProfile?.instagram_url, svg: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>' },
+            { name: 'TikTok', url: state.authorProfile?.tiktok_url, svg: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.6 8.2a7.1 7.1 0 0 1-4.2-1.4v7.1a5.8 5.8 0 1 1-5-5.7v3.1a2.8 2.8 0 1 0 2 2.7V2h3a4.2 4.2 0 0 0 4.2 4.2v2z"/></svg>' },
+            { name: 'Website', url: state.authorProfile?.other_social_url, svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>' }
+          ].filter(item => item.url).map(item => `
+            <a class="author-social-link" href="${escapeHTML(item.url)}"
+               target="_blank" rel="noopener noreferrer"
+               aria-label="${item.name}" title="${item.name}">
+              ${item.svg}
+            </a>
+          `).join('')
+        }
+      </div>`
+    : ''
+              }
+              
               <p class="script">
                 Rewrite the Unwanted.
               </p>
