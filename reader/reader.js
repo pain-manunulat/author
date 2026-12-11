@@ -130,16 +130,9 @@ async function loadReader() {
 
 
 async function loadBookmarkState() {
+
+async function loadBookmarkState() {
   try {
-    const { data: count, error: countError } = await supabase
-      .rpc('get_story_bookmark_count', {
-        p_work_id: story.id
-      });
-
-    if (countError) throw countError;
-
-    bookmarkCount = Number(count || 0);
-
     const { data: saved, error: savedError } = await supabase
       .rpc('get_my_bookmarks', {
         p_reader_id: readerId
@@ -151,11 +144,21 @@ async function loadBookmarkState() {
       item => item.work_id === story.id
     );
 
+    const { data: count, error: countError } = await supabase
+      .rpc('set_story_bookmark', {
+        p_work_id: story.id,
+        p_reader_id: readerId,
+        p_saved: bookmarked
+      });
+
+    if (countError) throw countError;
+
+    bookmarkCount = Number(count || 0);
+
   } catch (error) {
     console.error('Bookmark loading error:', error);
   }
 }
-
 
 function renderReviews() {
   const list = document.getElementById('story-review-list');
@@ -409,9 +412,7 @@ function renderReader() {
   `;
 
   document.getElementById('bookmarkButton')
-    .addEventListener('click', toggleBookmark);
-
-  document.getElementById('decreaseFont')
+    .addEventListener('click', toggleBookmark)ync fdocument.getElementById('decreaseFont')
     .addEventListener('click', () => {
       fontSize = Math.max(14, fontSize - 2);
       renderReader();
