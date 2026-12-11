@@ -169,7 +169,7 @@ function mountSidebar(activePage = 'home') {
   const items = [
     { id: 'home', icon: '⌂', label: 'Home', url: '/author/' },
     { id: 'library', icon: '♡', label: 'Library', url: '/author/library/' },
-    { id: 'reader', icon: '✿', label: 'Reader', url: '/author/reader/' },
+    { id: 'reader', icon: '✿', label: 'Reader', url: '/author/reader-dashboard/' },
     { id: 'bookmarks', icon: '⚑', label: 'Bookmarks', url: '/author/bookmarks/' },
     { id: 'about', icon: '✧', label: 'About', url: '/author/#about' },
     { id: 'announcements', icon: '✉', label: 'Announcements', url: '/author/#announcements' }
