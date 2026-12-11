@@ -75,7 +75,6 @@ async function loadReader() {
     if (storyError) throw storyError;
 
     story = storyData;
-    loadBookmarkState();
 
         const { data: reviewData, error: reviewError } = await supabase
       .from('reader_feedback')
@@ -418,7 +417,7 @@ function renderReader() {
   `;
 
   document.getElementById('bookmarkButton')
-    .addEventListener('click', toggleBookmark)ync fdocument.getElementById('decreaseFont')
+    .addEventListener('click', toggleBookmark) document.getElementById('decreaseFont')
     .addEventListener('click', () => {
       fontSize = Math.max(14, fontSize - 2);
       renderReader();
@@ -493,3 +492,4 @@ async function toggleBookmark() {
 
 
 loadReader();
+
