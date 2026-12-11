@@ -10,8 +10,24 @@ let story = null;
 let chapters = [];
 let reviews = [];
 let currentChapterIndex = 0;
+
 let fontSize = 18;
 let bookmarked = false;
+let bookmarkCount = 0;
+
+function getReaderId() {
+  let readerId = localStorage.getItem('pain_manunulat_reader_id');
+
+  if (!readerId) {
+    readerId = crypto.randomUUID();
+    localStorage.setItem('pain_manunulat_reader_id', readerId);
+  }
+
+  return readerId;
+}
+
+const readerId = getReaderId();
+
 
 const escapeHTML = (value = '') =>
   String(value).replace(/[&<>"']/g, char => ({
