@@ -128,9 +128,6 @@ async function loadReader() {
   }
 }
 
-
-async function loadBookmarkState() {
-
 async function loadBookmarkState() {
   try {
     const { data: saved, error: savedError } = await supabase
