@@ -1,15 +1,73 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#fff5f8">
+  <meta name="theme-color" content="#fff0f6">
   <title>PAIN MANUNULAT</title>
-  <link rel="stylesheet" href="/author/src/style.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #fff0f6;
+      color: #805568;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    main {
+      width: min(100%, 480px);
+      padding: 38px 26px;
+      border: 1px solid #f5c9dc;
+      border-radius: 24px;
+      background: #fffafd;
+      box-shadow: 0 12px 35px rgba(190,105,145,.10);
+    }
+    .flower { font-size: 42px; margin-bottom: 12px; }
+    h1 { color: #a94f76; font-size: 27px; }
+    p { line-height: 1.7; }
+    a {
+      display: inline-block;
+      margin: 8px;
+      padding: 11px 18px;
+      border-radius: 30px;
+      background: #f28cb5;
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    a.secondary { background: #ffe1ed; color: #a94f76; }
+  </style>
 </head>
 <body>
-  <div id="app"></div>
-  <script type="module" src="/author/src/main.js"></script>
+  <div id="app">
+    <main>
+      <div class="flower">🌷</div>
+      <h1>One moment...</h1>
+      <p>Opening your page.</p>
+    </main>
+  </div>
+
+  <script type="module">
+    const path = window.location.pathname;
+
+    if (path === '/author/admin' ||
+        path.startsWith('/author/admin/')) {
+      import('/author/src/main.js');
+    } else {
+      document.getElementById('app').innerHTML = `
+        <main>
+          <div class="flower">🌷</div>
+          <h1>This page is not available yet.</h1>
+          <p>The page may still be under construction, or the address may be incorrect.</p>
+          <a href="/author/">Go to Home</a>
+          <a class="secondary" href="/author/library/">Visit Library</a>
+        </main>
+      `;
+    }
+  </script>
 </body>
 </html>
