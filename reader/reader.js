@@ -117,6 +117,7 @@ async function loadReader() {
     currentChapterIndex = requestedIndex >= 0 ? requestedIndex : 0;
 
     renderReader();
+    await loadBookmarkState();
   } catch (error) {
     console.error('Reader loading error:', error);
 
