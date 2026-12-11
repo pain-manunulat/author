@@ -77,7 +77,7 @@ async function loadContent() {
 
   supabase
     .from('author_profile')
-    .select('display_name, tagline, biography, homepage_intro, contact_email, profile_photo_url')
+    .select('display_name, tagline, biography, homepage_intro, contact_email, profile_photo_url, facebook_url, instagram_url, tiktok_url, other_social_url')
     .eq('id', 1)
     .maybeSingle()
 ]);
