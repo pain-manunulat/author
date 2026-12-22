@@ -207,15 +207,23 @@ export async function renderWorkEditor(app, supabase) {
       };
 
       const result = isEditing
-        ? await supabase
-            .from('works')
-            .update(values)
-            .eq('id', workId)
-        : await supabase
-            .from('works')
-            .insert(values);
+  ? await supabase
+      .from('works')
+      .update(values)
+      .eq('id', workId)
+      .select('*')
+      .single()
+  : await supabase
+      .from('works')
+      .insert(values)
+      .select('*')
+      .single();
 
-      if (result.error) throw result.error;
+if (result.error) throw result.error;
+
+if (!result.data) {
+  throw new Error('Story was not updated.');
+}
 
       message.textContent = 'Your story has been saved successfully!';
       message.style.color = '#39835e';
