@@ -64,8 +64,8 @@ export async function renderWorks(app, supabase) {
               <p>Organize and manage your literary collection.</p>
             </div>
 
-            <a href="/admin/works/new" class="primary-button">
-              + Add new story
+            <a href="/author/admin/works/?new=1" class="primary-button">
+            + Add new story
             </a>
           </header>
 
@@ -102,7 +102,7 @@ export async function renderWorks(app, supabase) {
               }
             </div>
           </section>
-        </main>
+        </mdiv
       </div>
     `;
 
@@ -121,7 +121,7 @@ export async function renderWorks(app, supabase) {
     document.querySelectorAll('[data-edit]').forEach((button) => {
       button.addEventListener('click', () => {
         window.location.href =
-  `/author/admin/works/edit?id=${encodeURIComponent(button.dataset.edit)}`;
+  `/author/admin/works/?edit=${encodeURIComponent(button.dataset.edit)}`;
       });
     });
 
