@@ -21,11 +21,20 @@ document.addEventListener('click', event => {
 
 const app = document.querySelector('#app');
 
-const path = (
+const currentPath = (
   window.location.pathname
     .replace(/^\/author(?=\/|$)/, '')
     .replace(/\/+$/, '') || '/'
 );
+
+const params = new URLSearchParams(window.location.search);
+
+const path =
+  currentPath === '/admin/works' && params.has('edit')
+    ? '/admin/works/edit'
+    : currentPath === '/admin/works' && params.has('new')
+      ? '/admin/works/new'
+      : currentPath;
 
 async function startApp() {
   if (!app) {
