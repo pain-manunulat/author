@@ -121,7 +121,7 @@ export async function renderWorks(app, supabase) {
     document.querySelectorAll('[data-edit]').forEach((button) => {
       button.addEventListener('click', () => {
         window.location.href =
-          `/admin/works/edit?id=${encodeURIComponent(button.dataset.edit)}`;
+  `/author/admin/works/edit?id=${encodeURIComponent(button.dataset.edit)}`;
       });
     });
 
