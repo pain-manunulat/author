@@ -102,7 +102,6 @@ export async function renderWorks(app, supabase) {
               }
             </div>
           </section>
-        </mdiv
       </div>
     `;
 
